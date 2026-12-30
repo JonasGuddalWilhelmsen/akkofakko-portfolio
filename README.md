@@ -1,10 +1,10 @@
 # Akko Fakko
 
-A macro and weight tracker for Android, built for one person with **LHON** —
+A macro and weight tracker for Android, built for **the LHON individual**:
 central vision loss, reduced contrast sensitivity, and both colour axes affected.
-He reads at maximum zoom and often with TalkBack, so accessibility is not a
-feature bolted on at the end: it is the constraint every decision is measured
-against.
+The LHON individual reads at maximum zoom and often with TalkBack, so
+accessibility is not a feature bolted on at the end: it is the constraint every
+decision is measured against.
 
 Food is logged in **grams**, body weight in **kilograms**, and every number is
 typed on an in-app keypad so the system or braille keyboard never opens by itself.
@@ -54,7 +54,7 @@ layout.
 
 ## The palette, and why it is small
 
-The two colours he actually sees are **blues and dandelion yellow**, so the app is
+The two colours the LHON individual actually sees are **blues and dandelion yellow**, so the app is
 built on those. Yellow means "this one finishes the job" and there is exactly one
 per screen; supporting actions are a blue outline with a blue label and no fill.
 
@@ -64,7 +64,7 @@ per screen; supporting actions are a blue outline with a blue label and no fill.
   surface, and the rim around the eaten part of the energy arc.
 - Sand `#e0bd8a` is a brightness rather than a signal: it marks scale readings and
   always carries a word or a shape with it.
-- Mint `#9ad7cb` is invisible to him as a hue — it reads as "light" — so it is a
+- Mint `#9ad7cb` is invisible to the LHON individual as a hue — it reads as "light" — so it is a
   mark or a label, never the only thing that carries meaning, and never a big fill.
 
 The arc is a good example of the whole approach. It used to be a light blue band on
