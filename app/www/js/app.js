@@ -1160,10 +1160,12 @@ var App = (function () {
       ? "whole-recipe totals, no cooked weight recorded"
       : UI.num(kcal, 0) + " kcal · P" + UI.num(food.per100.protein, 1) +
         " F" + UI.num(food.per100.fat, 1) + " C" + UI.num(food.per100.carbs, 1) + " / 100 g";
+    /* a food that came in from a recipe says so: the list mixes both, and the
+       word is what tells them apart */
     return UI.el("li", {}, [
       UI.el("div", {}, [
         UI.el("span", { class: "rname", text: food.name }),
-        kindMeta("food", meta)
+        kindMeta(food.source === "recipe" ? "recipe" : "food", meta)
       ]),
       UI.el("div", { class: "btns" }, [
         favouriteButton(food, onChange),
@@ -1171,6 +1173,12 @@ var App = (function () {
           "aria-label": "log " + food.name, onclick: onLog })
       ])
     ]);
+  }
+
+  /* Everything that came from a recipe: the ones built here, with portions, and
+     the ones imported from an export, which carry per-100 g numbers instead. */
+  function importedRecipes() {
+    return Store.get().foods.filter(function (f) { return f.source === "recipe"; });
   }
 
   /* A recipe reads like a food in the lists, with Log and Delete beside it. */
@@ -1398,8 +1406,8 @@ var App = (function () {
     panel.appendChild(UI.el("div", { class: "library-head" }, [
       UI.el("p", { class: "eyebrow", text: "Your library" }),
       UI.el("h2", { class: "library-title", text: "Foods" }),
-      UI.el("p", { class: "card-note", text: s.foods.length + " foods · " +
-        (s.recipes || []).length + " recipes" })
+      UI.el("p", { class: "card-note", text: (s.foods.length - importedRecipes().length) + " foods · " +
+        ((s.recipes || []).length + importedRecipes().length) + " recipes" })
     ]));
 
     var search = UI.el("input", { type: "search", placeholder: "Search foods and recipes",
@@ -1464,12 +1472,19 @@ var App = (function () {
       }
 
       if (kind === "recipes") {
-        var all = (s.recipes || []).filter(function (r) {
+        var built = (s.recipes || []).filter(function (r) {
           return !q || r.name.toLowerCase().indexOf(q) !== -1;
         });
-        all.slice(0, 60).forEach(function (recipe) { results.appendChild(recipeRow(recipe, date, redraw)); });
-        count.textContent = all.length === 1 ? "1 recipe" : all.length + " recipes";
-        if (!all.length) {
+        var imported = importedRecipes().filter(function (f) {
+          return !q || f.name.toLowerCase().indexOf(q) !== -1;
+        });
+        var total = built.length + imported.length;
+        built.forEach(function (recipe) { results.appendChild(recipeRow(recipe, date, redraw)); });
+        imported.slice(0, 120).forEach(function (food) {
+          results.appendChild(foodRow(food, function () { pickGrams(date, food); }, redraw));
+        });
+        count.textContent = total === 1 ? "1 recipe" : total + " recipes";
+        if (!total) {
           empty("No recipes yet",
             "Weigh what you cooked once, then log a portion whenever you eat it.");
         }
@@ -1481,7 +1496,7 @@ var App = (function () {
       if (!q) {
         var recent = Store.recentFoods(8);
         count.textContent = recent.length ? "Recently logged"
-          : s.foods.length + " foods saved. Start typing to search.";
+          : "Start typing to search";
         recent.forEach(function (r) {
           var food = findFood(r.name);
           var li = UI.el("li", {}, [
@@ -1497,8 +1512,14 @@ var App = (function () {
           results.appendChild(li);
         });
         if (!recent.length) {
-          empty("No foods saved yet",
-            "Scan a barcode, look one up by name, or add it per 100 g from the bar below.");
+          if (!s.foods.length) {
+            empty("No foods saved yet",
+              "Scan a barcode, look one up by name, or add it per 100 g from the bar below.");
+          } else {
+            empty("Nothing logged recently",
+              "Start typing to search the " + s.foods.length +
+              " saved foods, or pick from Favourites and Recipes.");
+          }
         }
         return;
       }

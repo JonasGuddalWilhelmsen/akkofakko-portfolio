@@ -632,17 +632,23 @@ def main():
             favs_view = panel.get_by_role("button", name="Favourites", exact=True)
             recipes_view = panel.get_by_role("button", name="Recipes", exact=True)
             foods_view = panel.get_by_role("button", name="Foods", exact=True)
-            # Favourites is the one that opens first
+            # Favourites is the one that opens first. The count is read rather
+            # than assumed: an export can arrive with favourites already marked.
             expect(favs_view).to_have_attribute("aria-pressed", "true")
             expect(recipes_view).to_have_attribute("aria-pressed", "false")
             expect(foods_view).to_have_attribute("aria-pressed", "false")
-            expect(panel).to_contain_text("Nothing saved yet")
-            expect(panel).to_contain_text("0 saved · recipes and foods")
+            base_favs = page.evaluate("Store.get().foods.filter(f => f.favourite).length")
+            expect(panel).to_contain_text("%d saved · recipes and foods" % base_favs)
+            if not base_favs:
+                expect(panel).to_contain_text("Nothing saved yet")
             # the Recipes view lists the whole library
             recipes_view.click()
             expect(recipes_view).to_have_attribute("aria-pressed", "true")
             expect(panel).to_contain_text("Test stew")
-            expect(panel).to_contain_text("1 recipe")
+            # the view counts the ones built here plus the ones imported from an
+            # export, so read the total rather than assuming one
+            imported = page.evaluate("Store.get().foods.filter(f => f.source === 'recipe').length")
+            expect(panel).to_contain_text("%d recipes" % (imported + 1))
             # the kind word leads every row, so a mixed list says which is which
             expect(panel).to_contain_text("recipe · 1 of 4 portions")
             # mark the recipe from its row
@@ -661,8 +667,7 @@ def main():
             favs_view.click()
             expect(panel).to_contain_text("Test stew")
             expect(panel).to_contain_text("Tine sa Fettfri Skummet Melk")
-            expect(panel).to_contain_text("2 saved · recipes and foods")
-            expect(panel).not_to_contain_text("Nothing saved yet")
+            expect(panel).to_contain_text("%d saved · recipes and foods" % (base_favs + 2))
             # the heart on the number pad marks whatever is being weighed
             panel.get_by_role("button",
                 name="log Tine sa Fettfri Skummet Melk", exact=True).click()
@@ -677,8 +682,8 @@ def main():
             # taking a mark off, from the Favourites list itself
             page.get_by_role("button", name="remove Test stew from favourites", exact=True).click()
             expect(panel).not_to_contain_text("Test stew")
-            expect(panel).to_contain_text("1 saved · recipes and foods")
-            assert page.evaluate("Store.get().foods.filter(f => f.favourite).length") == 1
+            expect(panel).to_contain_text("%d saved · recipes and foods" % (base_favs + 1))
+            assert page.evaluate("Store.get().foods.filter(f => f.favourite).length") == base_favs + 1
             assert page.evaluate("Store.get().recipes.filter(r => r.favourite).length") == 0
 
             # ---- the pinned dock. The ways to add are in the tab bar, not at the

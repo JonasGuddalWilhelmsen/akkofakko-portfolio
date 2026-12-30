@@ -189,7 +189,9 @@ var Store = (function () {
     (data.favorites || []).forEach(function (f) {
       var w = f.servingWeightG;
       if (!w) return;
-      foods.push(foodPer100(f.name, Object.assign({ kind: "favorite", totalWeightG: w }, f)));
+      var fav = foodPer100(f.name, Object.assign({ kind: "favorite", totalWeightG: w }, f));
+      /* these were the favourites in the export, so they arrive marked */
+      if (fav) { fav.favourite = true; foods.push(fav); }
     });
     foods.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
     s.foods = foods;

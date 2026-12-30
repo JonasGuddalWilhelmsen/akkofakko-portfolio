@@ -73,9 +73,9 @@ that band inside a lapis rim — **5.7:1** against the fill — so the edge betw
 and left is a dark line. The light theme inverts it (dark fill, paper rim, 7.8:1)
 and the high-contrast theme uses black (16:1).
 
-`screenshots/` and `redesign/` carry the design work behind it: ten directions, each
-in its own folder with a `NOTES.md` recording what it was for and what was measured,
-and the tooling that renders them side by side.
+`redesign/` carries the design work behind it: fourteen directions, each in its
+own folder with a `NOTES.md` recording what it was for and what was measured, plus
+the tooling that renders them side by side.
 
 ## How it is built
 
@@ -95,7 +95,7 @@ app/android/        a WebView shell around app/www
   ScanActivity.java the camera screen that reads a barcode by itself
   FeedServer.java   the read-only HTTP feed
 tools/              export, preview, screenshots, contrast, axe, the UI suite
-redesign/           ten design directions, each with its own notes
+redesign/           14 design directions, each with its own notes
 theme/gnome/        the same palette applied to the desktop
 preview/index.html  the whole app as one offline file
 ```

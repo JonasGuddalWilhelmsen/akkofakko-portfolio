@@ -38,13 +38,15 @@ RECIPES = [
     ("Protein shake", 1, 450, 210, 30, 3, 12),
 ]
 
-# name, per 100 g kcal, protein, fat, carbs
-FOODS = [
-    ("Whole milk", 62, 3.4, 3.5, 4.7),
-    ("Cooked rice", 130, 2.7, 0.3, 28.0),
-    ("Rye bread", 230, 6.5, 2.0, 44.0),
-    ("Banana", 89, 1.1, 0.3, 23.0),
-    ("Whey scoop", 380, 78.0, 5.0, 6.0),
+# name, kind, per 100 g kcal, protein, fat, carbs. Two are recipes, so the
+# Favourites view in the demo shows both kinds side by side, the way the real
+# list does.
+FAVOURITES = [
+    ("Breakfast bowl", "recipe", 152, 9.5, 4.2, 19.0),
+    ("Chicken wrap", "recipe", 186, 14.0, 6.1, 17.5),
+    ("Whole milk", "favorite", 62, 3.4, 3.5, 4.7),
+    ("Cooked rice", "favorite", 130, 2.7, 0.3, 28.0),
+    ("Rye bread", "favorite", 230, 6.5, 2.0, 44.0),
 ]
 
 PROGRAMS = [
@@ -126,9 +128,9 @@ def main():
         })
 
     favorites = []
-    for name, kcal, protein, fat, carbs in FOODS:
+    for name, kind, kcal, protein, fat, carbs in FAVOURITES:
         favorites.append({
-            "name": name, "servingSize": "serving", "servingQty": 1.0,
+            "name": name, "kind": kind, "servingSize": "serving", "servingQty": 1.0,
             "servingWeightG": 100.0, "kcal": float(kcal), "protein": float(protein),
             "fat": float(fat), "carbs": float(carbs),
         })
