@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon: three bars for tracked macros, a sand dot for a scale
+     reading, on the same dark surface the app uses. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- mint bars, kept inside the 66dp safe zone -->
+    <path
+        android:fillColor="#9ad7cb"
+        android:pathData="M36,60 h8 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 h-8 a2,2 0 0 1 -2,-2 v-14 a2,2 0 0 1 2,-2 z" />
+    <path
+        android:fillColor="#9ad7cb"
+        android:pathData="M50,46 h8 a2,2 0 0 1 2,2 v28 a2,2 0 0 1 -2,2 h-8 a2,2 0 0 1 -2,-2 v-28 a2,2 0 0 1 2,-2 z" />
+    <path
+        android:fillColor="#9ad7cb"
+        android:pathData="M64,34 h8 a2,2 0 0 1 2,2 v40 a2,2 0 0 1 -2,2 h-8 a2,2 0 0 1 -2,-2 v-40 a2,2 0 0 1 2,-2 z" />
+
+    <!-- the sand reading mark -->
+    <path
+        android:fillColor="#e0bd8a"
+        android:pathData="M40,34 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+</vector>

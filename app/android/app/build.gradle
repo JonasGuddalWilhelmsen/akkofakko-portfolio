@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'no.akkofakko.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'no.akkofakko.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        resConfigs 'en'
+    }
+
+    // The whole interface is the web app in app/www — the same files the
+    // preview uses, so there is only one copy to keep.
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../www']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.kotlin_module', 'META-INF/*.version']
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Only for WebViewAssetLoader: it serves the bundled page from
+    // https://appassets.androidplatform.net so storage and fetch() behave
+    // exactly as they do in a browser.
+    implementation 'androidx.webkit:webkit:1.18.0'
+
+    // For DocumentFile, which writes bodyweight.md into the folder you pick,
+    // and FileProvider, which hands the camera somewhere to put the photo.
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'androidx.core:core:1.18.0'
+
+    // Barcode decoding: ZXing core on its own for photos and the JS fallback,
+    // and the camera screen that reads a code from the live preview.
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+}

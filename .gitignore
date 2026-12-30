@@ -1,0 +1,29 @@
+# Build output and generated files are not kept in git.
+
+# Android build
+app/android/build/
+app/android/app/build/
+app/android/.gradle/
+app/android/local.properties
+app/android/captures/
+
+# The APK that gets sent to the phone
+dist/
+
+# A real MacroFactor workbook, if you drop one in
+Data/
+
+# Renders from tools/shots.py — regenerate them, don't store them
+preview/shots/
+
+# The redesign mockups' renders: the sources (index.html, NOTES.md, the scripts)
+# are kept, the PNGs are regenerated with redesign/preview_sheet.py
+redesign/*/shots/
+redesign/sheets/
+
+# Editor and OS noise
+*.log
+*.swp
+.DS_Store
+__pycache__/
+*.pyc

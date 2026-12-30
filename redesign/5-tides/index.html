@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akko Fakko — Tides</title>
+<style>
+* { box-sizing:border-box }
+html { background:#50565c; color-scheme:dark }
+body {
+  margin:0; padding:20px 0 40px; color:#fff;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+h2,h3,p { margin:0 }
+h2 { font-size:1.25rem; letter-spacing:-.025rem; line-height:1.2 }
+h3 { font-size:1.0625rem; line-height:1.25 }
+.caption { width:min(390px,100%); margin:0 auto 8px; font-size:1rem }
+.screen {
+  --ink:#0f1317; --surface:#1b2229; --nav:#151c23; --nav-text:#c5d0db;
+  --start:#242e38; --end:#1a222a; --text:#f4f5f2; --muted:#b9c6d2;
+  --blue:#a8c8ff; --sand:#e0bd8a; --mint:#9ad7cb; --line:#8194a8;
+  --edge:#748597; --stripe:#21364b; --track:#52606d; --shadow:#0003;
+  background:var(--ink); color:var(--text); width:min(390px,100%); height:844px;
+  margin:0 auto 40px; box-shadow:0 15px 40px #0005; position:relative;
+  display:grid; grid-template-rows:minmax(0,1fr) auto; container-type:inline-size;
+}
+.light {
+  color-scheme:light; --ink:#f2ede2; --surface:#fbf8f1; --nav:#fbf8f1; --nav-text:#384050;
+  --start:#fbf8f1; --end:#f4efe4; --text:#161920; --muted:#384050;
+  --blue:#1e3fa3; --sand:#8c6730; --mint:#145c4c; --line:#73767d;
+  --edge:#73767d; --stripe:#dbe6ff; --track:#c8c6bd; --shadow:#44341212;
+}
+.scroll { overflow:auto; padding:20px 20px 24px; scrollbar-width:none; scroll-padding:8px }
+.scroll::-webkit-scrollbar { display:none }
+.small { font-size:.875rem; line-height:1.35; color:var(--muted) }
+.row,.top,.date-row,.hero-top,.entry-main,.week-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.row,.hero-top,.week-heading { flex-wrap:wrap }
+button,summary,select { cursor:pointer; font:inherit; font-weight:650; min-height:44px; color:inherit }
+button { background:none; border:1px solid var(--blue); border-radius:14px; padding:4px 14px }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+.scroll:focus-visible { outline-offset:-3px }
+.top { margin-bottom:18px }
+.brand { display:flex; align-items:center; gap:10px; font-size:1.25rem; font-weight:750; letter-spacing:-.5px }
+.brandmark {
+  width:36px; height:36px; background:#202b43; display:flex; align-items:end; justify-content:center;
+  gap:3px; padding-bottom:9px; position:relative;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+}
+.brandmark i { width:4px; background:#a8c8ff; border-radius:2px; height:7px }
+.brandmark i:nth-child(2) { height:11px }
+.brandmark i:nth-child(3) { height:15px }
+.brandmark::after { content:""; position:absolute; width:4px; height:4px; background:white; border-radius:50%; top:5px; right:8px }
+.icon-button { flex:none; width:44px; padding:0; background:var(--surface); border-color:var(--line); font-size:1.1875rem }
+.date-row { gap:6px; margin:8px 0 14px; text-align:center; text-wrap:balance }
+.card { background:linear-gradient(160deg,var(--start),var(--end)); border:1px solid var(--edge); border-top-color:var(--line); border-radius:22px; padding:17px; box-shadow:0 8px 18px var(--shadow) }
+.hero { padding:13px 16px 15px }
+.eyebrow { font-size:.875rem; text-transform:uppercase; letter-spacing:1.5px; font-weight:750; color:var(--blue) }
+.orbit-wrap { height:11.75rem; position:relative; display:grid; place-items:center }
+.orbit { width:14.375rem; max-width:100%; overflow:visible; fill:none; stroke-width:12; stroke-linecap:round }
+.orbit-number { position:absolute; inset-inline:0; top:7.125rem; transform:translateY(-50%); text-align:center }
+.orbit-number strong { display:block; font-size:3rem; line-height:1; letter-spacing:-.125rem }
+.orbit-number span { font-size:1.0625rem }
+.orbit-foot { position:absolute; bottom:.5rem; font-size:.875rem; color:var(--muted) }
+.macros,.averages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+.macro strong { display:block; font-size:.9375rem }
+.macro span { display:block; color:var(--muted); font-size:.875rem; margin-top:3px }
+.rail { height:6px; background:var(--track); border-radius:8px; margin-top:8px; overflow:hidden }
+.rail i { display:block; height:100%; background:var(--series); border-radius:8px }
+.protein { --series:var(--blue) }
+.fat { --series:var(--sand) }
+.carbs { --series:var(--mint) }
+.actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px }
+.yellow { border-color:#f2ce45; background:#f2ce45; color:#161a16; grid-column:span 2 }
+.light .yellow { border-color:#675920 }
+.section-title { margin:19px 0 11px }
+.entry { padding:12px 0; border-bottom:1px solid var(--edge) }
+.entry:last-child { border:0 }
+.entry .small { margin-top:4px }
+.nav {
+  display:flex; justify-content:space-around; align-items:center; padding:8px 12px 10px;
+  min-height:75px; background:var(--nav); border-top:1px solid var(--edge);
+}
+.nav button { width:20%; min-height:50px; border:0; padding:1px; color:var(--nav-text); font-size:.875rem; font-weight:400; display:grid; place-items:center; gap:1px }
+.nav b { font-size:1.1875rem; line-height:1 }
+.nav [aria-current] { color:var(--text) }
+.nav [aria-current] b { color:var(--blue) }
+
+/* The period control stays mounted when the records change. */
+.week { margin-top:16px; padding:17px 16px 7px; container-type:inline-size }
+.week-heading { row-gap:10px }
+.week-heading .small { font-weight:600; color:var(--blue); margin-top:3px }
+.period { position:relative }
+.period select { appearance:none; padding:6px 31px 6px 10px; border:1px solid var(--blue); border-radius:14px; background:var(--surface); width:100% }
+.period::after { content:""; position:absolute; top:calc(50% - 7px); right:12px; width:9px; height:9px; border:solid var(--blue); border-width:0 2px 2px 0; transform:rotate(45deg); pointer-events:none }
+.intro { margin:13px 0 0; text-wrap:balance; text-align:center }
+.averages { gap:6px; margin-top:18px }
+.key { display:flex; align-items:center; gap:5px; font-size:.9375rem; font-weight:650 }
+.key svg { width:30px; height:14px; flex:none }
+.reading { display:block; margin:3px 0 5px; font-size:.875rem; color:var(--muted); white-space:nowrap }
+.reading strong { font-size:1.25rem; color:var(--text); letter-spacing:-.04rem }
+.frequency { display:grid; row-gap:1px; font-size:.875rem; color:var(--muted) }
+.frequency span { white-space:nowrap }
+.frequency .major { font-weight:700; color:var(--text) }
+.plot { --gutter:3rem; margin-top:14px; margin-left:var(--gutter); position:relative }
+.waves { display:block; width:100% }
+.series { stroke:var(--series); stroke-width:3.1; stroke-linecap:round; fill:none }
+.fat .series { stroke-dasharray:6 6 }
+.carbs .series { stroke-dasharray:.1 6; stroke-width:3.4 }
+.point { fill:var(--series); stroke:var(--surface); stroke-width:1.5 }
+.hollow { fill:var(--stripe); stroke:var(--series); stroke-width:2.5 }
+.axis { color:var(--muted); font-size:.875rem; position:absolute; right:calc(100% + 6px); transform:translateY(-50%) }
+.target { color:var(--text); font-weight:700 }
+.target::after { content:"Target"; position:absolute; right:0; top:100%; font-weight:500; color:var(--muted) }
+.days { display:grid; grid-template-columns:repeat(7,1fr); font-size:.875rem; font-weight:600; text-align:center }
+.days span { padding:5px 0; min-width:0 }
+.days .partial { background:var(--stripe); border-radius:0 0 10px 10px; color:var(--blue); font-weight:800; text-decoration:underline; text-underline-offset:3px }
+.dates { position:relative; height:1.95rem }
+.dates span { position:absolute; transform:translateX(-50%) }
+.dates .partial { width:1.8rem }
+.date-range { font-size:.875rem; color:var(--muted); margin:6px 0 0; text-align:center }
+.chart-key { margin:9px 0 0; text-align:center; text-wrap:balance }
+.chart-key:empty { display:none }
+.missing { position:absolute; text-align:center; transform:translateY(-50%); color:var(--muted); line-height:1.2; font-size:.875rem; font-weight:600; text-wrap:balance }
+.missing .dashes { display:flex; justify-content:space-around }
+.missing .gap-text { display:block; margin-top:7px }
+.gap-key { margin:8px 0 0; text-align:right }
+.missing i { background:var(--muted); width:13px; height:3px; border-radius:2px }
+.short { display:none }
+details { border-top:1px solid var(--edge); margin-top:14px; padding-top:4px }
+summary { display:flex; align-items:center; justify-content:space-between; color:var(--blue); list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:""; width:9px; height:9px; margin:0 5px 4px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg) }
+details[open] summary::after { transform:rotate(225deg); margin-bottom:-4px }
+.breakdown { padding:12px 0; border-top:1px solid var(--edge) }
+.breakdown p { margin-top:5px }
+.breakdown .row { row-gap:1px; margin-top:6px }
+.breakdown .small { display:block }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@container (max-width:22.5rem) {
+  .scroll { padding-inline:14px }
+  .card { padding-inline:13px }
+  .hero-top { row-gap:3px }
+  .nav { padding-inline:4px }
+  .actions button { padding-inline:5px }
+}
+@container (max-width:19rem) {
+  .averages,.macros { grid-template-columns:1fr; gap:6px }
+  .average,.macro { display:grid; grid-template-columns:1fr auto; align-items:center }
+  .frequency { grid-column:1/-1; display:flex; gap:0 .7em; flex-wrap:wrap }
+  .average+.average { margin-top:4px }
+  .intro { margin-top:10px; text-align:left }
+  .period { width:100% }
+  .macro span,.reading { margin:0 }
+  .rail { grid-column:1/-1; margin:4px 0 }
+  .long { display:none }
+  .short { display:inline }
+  .nav { flex-wrap:wrap; justify-content:center }
+  .nav button { width:33%; min-height:44px }
+  .orbit-wrap { font-size:1rem; height:75cqw }
+  .orbit-number { top:59% }
+  .orbit-number strong { font-size:16cqw }
+  .orbit-foot { bottom:1cqw }
+}
+@container (max-width:16.5rem) {
+  .breakdown .small { flex-basis:100% }
+  .breakdown .row { margin-top:10px }
+}
+</style>
+</head>
+<body>
+<template id="dashboard">
+  <div class="scroll" tabindex="0" role="region" aria-label="Today’s dashboard">
+    <div class="top">
+      <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Akko Fakko</div>
+      <button class="icon-button" aria-label="Settings">⚙</button>
+    </div>
+    <div class="date-row">
+      <button class="icon-button" aria-label="Previous day">‹</button>
+      <strong>Tuesday 29 December 2026</strong>
+      <button class="icon-button" aria-label="Next day">›</button>
+    </div>
+    <div class="card hero">
+      <div class="hero-top"><span class="eyebrow">Today's energy</span><strong>1 460 / 2 700 kcal</strong></div>
+      <div class="orbit-wrap">
+        <svg class="orbit" viewBox="0 0 230 188" aria-hidden="true">
+          <path d="M43 157 A84 84 0 1 1 187 157" stroke="var(--track)"/>
+          <path d="M43 157 A84 84 0 1 1 187 157" pathLength="100" stroke-dasharray="54 100" stroke="var(--blue)"/>
+        </svg>
+        <div class="orbit-number"><strong>1 240</strong><span>left</span></div>
+        <div class="orbit-foot">1 460 of 2 700 kcal</div>
+      </div>
+      <div class="macros">
+        <div class="macro protein"><strong>Protein</strong><span>96 / 150 g</span><div class="rail"><i style="width:64%"></i></div></div>
+        <div class="macro fat"><strong>Fat</strong><span>44 / 75 g</span><div class="rail"><i style="width:59%"></i></div></div>
+        <div class="macro carbs"><strong>Carbs</strong><span>148 / 356 g</span><div class="rail"><i style="width:42%"></i></div></div>
+      </div>
+    </div>
+    <div class="actions" aria-label="Log options">
+      <button class="yellow">＋ &nbsp; Log food</button><button>Scan barcode</button><button>AI</button><button>Quick kcal</button>
+    </div>
+    <section class="card week" aria-label="Macro trends">
+      <div class="week-heading">
+        <div><h2><label></label></h2><p class="small tracked"></p></div>
+        <div class="period"><select aria-label="Macro averaging period">
+          <option value="week">This week</option><option value="month">This month</option>
+        </select></div>
+      </div>
+      <div class="report"></div>
+      <div class="plot" aria-hidden="true"></div>
+      <p class="small chart-key"></p>
+      <div class="extra"></div>
+      <p class="sr-only summary" role="status" aria-live="polite"></p>
+      <details><summary>Daily breakdown</summary><div class="entries"></div></details>
+    </section>
+    <div class="row section-title"><h2>Timeline</h2><span class="small">Today</span></div>
+    <div class="card timeline"></div>
+  </div>
+  <nav class="nav" aria-label="Main"></nav>
+</template>
+<script>
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const macros = ['Protein','Fat','Carbs'];
+const goals = [150,75,356];
+const sampleA = [[148,71,326],[96,44,148],[151,74,342],[149,72,334],[154,77,346],null,null];
+const sampleB = [[146,69,315],[58,24,79],null,null,null,null,null];
+const sampleC = [
+  [152,78,350],[145,70,310],[158,82,360],[148,72,328],[161,76,368],null,[143,68,300],
+  [154,74,345],[149,71,318],[156,80,352],[141,66,295],[153,73,340],null,null,
+  [150,75,335],[146,69,312],[159,79,354],[144,67,298],[151,72,324],[147,70,306],null,
+  [155,77,348],[142,65,292],[152,74,337],[149,71,315],[157,78,350],[145,69,302],[148,71,326],
+  [96,44,148]
+];
+const foods = [
+  ['Skyr with berries','07:20 · 250 g · 168 k 22p 2f 16c'],
+  ['Chicken salad','12:10 · 380 g · 430 k 38p 21f 19c'],
+  ['Protein shake','15:05 · 400 g · 210 k 30p 3f 12c'],
+  ['Overnight oats','19:40 · 420 g · 652 k 44p 18f 101c']
+];
+const tabs = [['Today','◷'],['Foods','▤'],['Weight','⌁'],['Review','▥'],['Journal','▧']];
+
+function point(k,x,y,partial=false,scale=1) {
+  const shape = ['circle r="4.8"','rect x="-4.5" y="-4.5" width="9" height="9" rx="1"','path d="M0 -6L6 0 0 6 -6 0Z"'][k];
+  return `<${shape} transform="translate(${x} ${y}) scale(${scale})" class="point${partial?' hollow':''}"/>`;
+}
+
+function average(data,k) {
+  const mean = data.length ? Math.round(data.reduce((sum,d)=>sum+d[k],0)/data.length) : '—';
+  const below = data.filter(d=>d[k]<goals[k]).length;
+  const above = data.filter(d=>d[k]>goals[k]).length;
+  const equal = data.length-below-above;
+  const frequency = [[below,'below'],[above,'above'],[equal,'on target']].map(([n,word],i)=>{
+    if (!n && (i===2 || data.length===1)) return '';
+    return `<span class="${n>data.length/2?'major':''}">${n} ${word}</span>`;
+  }).join('');
+  return `<div class="average ${macros[k].toLowerCase()}">
+    <div class="key"><svg viewBox="0 0 30 14" aria-hidden="true"><path class="series" d="M1 7H29"/>${point(k,15,7)}</svg>${macros[k]}</div>
+    <span class="reading"><strong>${mean}</strong> of ${goals[k]} g</span>
+    <div class="frequency">${frequency}</div>
+  </div>`;
+}
+
+function breakdown(d,title) {
+  const values = d ? d.map((value,k)=>{
+    const delta = value-goals[k];
+    const status = !delta?'On target':`${Math.abs(delta)} g ${delta>0?'over':'under'} target`;
+    return `<div class="row"><span>${macros[k]} <strong>${value} g</strong></span><span class="small">${status}</span></div>`;
+  }).join('') : '<p>Not tracked</p>';
+  return `<section class="breakdown"><h3>${title}</h3>${values}</section>`;
+}
+
+function renderReport(card,{data,month,today}) {
+  const complete = data.filter((d,i)=>d && i!==today);
+  const tracked = data.filter(Boolean).length;
+  const dayName = i=>month?`${i+1} December`:days[i];
+  const missing = data.flatMap((d,i)=>d?[]:[dayName(i)]);
+  card.classList.toggle('month',month);
+  card.querySelector('label').textContent = month?'Monthly averages':'Weekly averages';
+  card.querySelector('.tracked').innerHTML = `${tracked} of ${data.length} days tracked<span class="sr-only">. ${complete.length} completed.</span>`;
+  card.querySelector('.report').innerHTML = `
+    <div class="averages">${macros.map((_,k)=>average(complete,k)).join('')}</div>
+    <p class="small intro">Completed days only · today so far not plotted</p>`;
+  const spoken = `${month?'Monthly':'Weekly'} averages, completed days only. ${complete.length} completed ${complete.length===1?'day':'days'}. ` +
+    macros.map((name,k)=>{
+      const mean = complete.length ? Math.round(complete.reduce((sum,d)=>sum+d[k],0)/complete.length) : '—';
+      const below = complete.filter(d=>d[k]<goals[k]).length;
+      const above = complete.filter(d=>d[k]>goals[k]).length;
+      const equal = complete.length-below-above;
+      const counts = [`${below} below`, `${above} above`];
+      if (equal) counts.push(`${equal} on target`);
+      return `${name} averages ${mean} of ${goals[k]} grams: ${counts.join(', ')}.`;
+    }).join(' ');
+  card.querySelector('.summary').textContent = spoken + (month?'':' Today is in progress and not plotted.');
+  card.querySelector('.chart-key').textContent = month ? 'Each line is a 0.30 EMA of daily % of target' : '';
+  card.querySelector('.extra').innerHTML = `
+    <p class="sr-only">${dayName(today)} is in progress.${month?'':' '+new Intl.ListFormat('en').format(missing)+' not tracked.'}</p>
+    ${month?'<p class="date-range">1–29 December 2026</p>':''}`;
+  card.querySelector('.entries').innerHTML = data.map((d,i)=>breakdown(d,dayName(i)+(i===today?' · today so far':''))).join('');
+}
+
+// Make separate runs of the same state, including one-point runs. Today is a
+// state of its own: it is highlighted, but its partial values are never plotted.
+function runs(states) {
+  const groups = [];
+  states.forEach((value,i)=>{
+    if (!i || value!==states[i-1]) groups.push([]);
+    groups.at(-1).push(i);
+  });
+  return groups;
+}
+
+function emaPoints(data,k,today) {
+  const pts = [];
+  let ema = null;
+  for (let i=0;i<data.length;i++) {
+    if (i===today || !data[i]) continue;
+    const pct = data[i][k]/goals[k]*100;
+    ema = ema===null ? pct : .3*pct + .7*ema;
+    pts.push({i,pct:ema});
+  }
+  return pts;
+}
+
+// Month view: one smooth EMA curve per macro. Untracked days add no marks;
+// the curves simply carry across. Today is only the underlined axis label.
+function drawMonthEMA(plot,data,today) {
+  const width = plot.clientWidth, pad = 6, step = (width-2*pad)/(data.length-1);
+  const lo = 85, hi = 107, height = 200;
+  const x = i=>pad+i*step;
+  const y = p=>height*(hi-p)/(hi-lo);
+  const ticks = [85,90,95,100,105];
+  let svg = ticks.map(t=>`<path d="M0 ${y(t)}H${width}" stroke="var(--line)" stroke-width="${t===100?1.6:1}" ${t===100?'':'stroke-dasharray="2 5" opacity=".65"'}/>`).join('');
+  for (let k=0;k<3;k++) {
+    const pts = emaPoints(data,k,today);
+    if (!pts.length) continue;
+    let path = '', prev = null;
+    for (const p of pts) {
+      const cx = x(p.i), cy = y(p.pct);
+      if (!prev) path = `M${cx} ${cy}`;
+      else {
+        const dx = cx-prev.x;
+        path += `C${prev.x+dx*.4} ${prev.y} ${cx-dx*.4} ${cy} ${cx} ${cy}`;
+      }
+      prev = {x:cx,y:cy};
+    }
+    const last = pts[pts.length-1];
+    svg += `<g class="${macros[k].toLowerCase()}"><path class="series" d="${path}"/>${point(k,x(last.i),y(last.pct),false,.9)}</g>`;
+  }
+  const labels = ticks.map(t=>`<span class="axis ${t===100?'target':''}" style="top:${y(t)}px">${t}%</span>`).join('');
+  const dates = `<div class="days dates">${[0,7,14,21,28].map(i=>`<span style="left:${x(i)}px" class="${i===today?'partial':''}">${i+1}</span>`).join('')}</div>`;
+  plot.innerHTML = `<svg class="waves" height="${height}">${svg}</svg>${labels}${dates}`;
+}
+
+function draw(plot,{data,month,today},id) {
+  if (month) { drawMonthEMA(plot,data,today); return; }
+  const em = parseFloat(getComputedStyle(plot).fontSize);
+  const width = plot.clientWidth, pad = width/14;
+  const step = (width-2*pad)/(data.length-1);
+  const states = data.map((d,i)=>i===today?'today':d?'done':'missing');
+  const ratios = data.map(d=>d && d.map((v,k)=>v/goals[k]*100));
+  // Only finished days set the scale. Today is still in progress and would
+  // otherwise drag the whole week down, flattening the pattern.
+  const lo = 85, hi = 105, height = 232;
+  const x = i=>pad+i*step;
+  const y = pct=>height*(hi-pct)/(hi-lo);
+  const ticks = [85,90,95,100,105];
+  let svg = `<defs><linearGradient id="tint-${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--blue)" stop-opacity=".1"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>`;
+  svg += `<rect x="${x(today)-step/2}" y="0" width="${step}" height="${height+12}" rx="10" fill="var(--stripe)"/>`;
+  svg += ticks.map(t=>`<path d="M0 ${y(t)}H${width}" stroke="var(--line)" stroke-width="${t===100?1.6:1}" ${t===100?'':'stroke-dasharray="2 5" opacity=".65"'}/>`).join('');
+  let labels = ticks.map(t=>`<span class="axis ${t===100?'target':''}" style="top:${y(t)}px">${t}%</span>`).join('');
+  const groups = runs(states);
+  const gapKey = groups.some(g=>states[g[0]]==='missing' && g.length*step<3.6*em);
+  for (const group of groups) {
+    const state = states[group[0]];
+    if (state==='missing') {
+      labels += `<div class="missing" style="left:${group[0]*step}px;width:${group.length*step}px;top:${y(hi-(hi-lo)*.32)}px"><div class="dashes">${group.map(()=>'<i></i>').join('')}</div>${gapKey?'':'<span class="gap-text">Not tracked</span>'}</div>`;
+      continue;
+    }
+    if (state==='today') continue;
+    const lines = [], points = [];
+    for (let k=0;k<3;k++) {
+      let path = '', prev, startX;
+      for (const i of group) {
+        // Dodge close markers within their day, preserving their precise y values.
+        const dodge = (k-1)*Math.min(9.5,step*.29)*Math.sign(i-today);
+        const cx = x(i)+dodge, cy = y(ratios[i][k]);
+        if (!prev) { path = `M${cx} ${cy}`; startX = cx; }
+        else {
+          const dx = cx-prev.x;
+          const shift = Math.abs(prev.y-cy)>30 ? (prev.y<cy?1:-1)*(.08-k*.08) : 0;
+          path += `C${prev.x+dx*(.4+shift)} ${prev.y} ${cx-dx*(.4-shift)} ${cy} ${cx} ${cy}`;
+        }
+        prev = {x:cx,y:cy};
+        points.push(`<g class="${macros[k].toLowerCase()}">${point(k,cx,cy)}</g>`);
+      }
+      if (k===2 && group.length>1) svg += `<path d="${path}V${height}H${startX}Z" fill="url(#tint-${id})"/>`;
+      lines.push(`<g class="${macros[k].toLowerCase()}"><path class="series" d="${path}"/></g>`);
+    }
+    svg += lines.join('')+points.join('');
+  }
+  const ticksX = `<div class="days">${days.map((day,i)=>`<span class="${i===today?'partial':''}"><bdi class="long">${day.slice(0,3)}</bdi><bdi class="short">${day[0]}</bdi></span>`).join('')}</div>`;
+  plot.innerHTML = `<svg class="waves" height="${height}">${svg}</svg>${labels}${ticksX}${gapKey?'<p class="small gap-key">— Not tracked</p>':''}`;
+}
+
+for (const [id,caption] of [['today','Today — dark'],['week','Week overview'],['month','Month overview'],['light','Week overview — light'],['sparse','Mostly empty week']]) {
+  const screen = document.createElement('section');
+  screen.className = 'screen'+(id==='light'?' light':'');
+  screen.dataset.name = id;
+  screen.setAttribute('aria-label',caption);
+  screen.append(document.querySelector('#dashboard').content.cloneNode(true));
+  screen.querySelector('.timeline').innerHTML = foods.map(([name,detail])=>`<div class="entry"><div class="entry-main"><div><h3>${name}</h3><div class="small">${detail}</div></div><button aria-label="Edit ${name}">Edit</button></div></div>`).join('');
+  screen.querySelector('nav').innerHTML = tabs.map(([name,icon],i)=>`<button ${i===0?'aria-current="page"':''}><b aria-hidden="true">${icon}</b><span>${name}</span></button>`).join('');
+  document.body.insertAdjacentHTML('beforeend',`<h2 class="caption">${caption}</h2>`);
+  document.body.append(screen);
+  const plot = screen.querySelector('.plot');
+  const scroll = screen.querySelector('.scroll');
+  const week = screen.querySelector('.week');
+  const select = week.querySelector('select');
+  select.id = `period-${id}`;
+  week.querySelector('label').htmlFor = select.id;
+  select.value = id==='month'?'month':'week';
+  let period;
+  function refresh() {
+    const month = select.value==='month';
+    period = {data:month?sampleC:id==='sparse'?sampleB:sampleA,month,today:month?28:1};
+    renderReport(week,period);
+    draw(plot,period,id);
+  }
+  select.addEventListener('change',refresh);
+  refresh();
+  let previousWidth;
+  new ResizeObserver(()=>{
+    if (previousWidth===plot.clientWidth) return;
+    previousWidth=plot.clientWidth;
+    draw(plot,period,id);
+    if (id!=='today') scroll.scrollTop = week.offsetTop - Math.max(8,Math.min(171,(scroll.clientHeight-week.offsetHeight)/2));
+  }).observe(plot);
+}
+</script>
+</body>
+</html>

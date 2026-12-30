@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Akko Fakko — a private macro and weight tracker built for low vision.">
+<title>Akko Fakko — macro tracker</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<!-- Inline icon sprite: the tab bar, the pinned dock and the More sheet.
+     Stroke 2–2.2, round caps and joins, so they read at a glance. -->
+<svg class="sprite" aria-hidden="true" focusable="false" style="display:none">
+  <symbol id="i-today" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.2" width="16" height="15" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="i-foods" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/></g></symbol>
+  <symbol id="i-weight" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.6" width="16" height="16.8" rx="4"/><path d="M8 14.4a4.8 4.8 0 0 1 8 0"/><path d="M12 14.4 14.1 11.2"/></g></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20h15"/><path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/></g></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.6" width="14" height="16.8" rx="3"/><path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/></g></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.2V5.8A1.8 1.8 0 0 1 5.8 4h2.4M15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4M20 15.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4M8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4"/><path d="M7.5 8.2v7.6M10.5 8.2v7.6M13.5 8.2v7.6M16.5 8.2v7.6"/></g></symbol>
+  <symbol id="i-recipe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.2L18.5 7.8V20.5H6z"/><path d="M14.2 3.5v4.3h4.3"/><path d="M9.2 13.8h5.6M12 11v5.6"/></g></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 7h2.4l1.4-2.2h6.8L16.8 7h2.4A2 2 0 0 1 21.2 9v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></g></symbol>
+  <symbol id="i-lookup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 8.8h5M8 12h3.2"/></g></symbol>
+  <symbol id="i-balance" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7.5 20h9M5 8h14"/><path d="M5 8 2.6 12.8a2.8 2.8 0 0 0 4.8 0zM19 8l2.4 4.8a2.8 2.8 0 0 1-4.8 0z"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></g></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></g></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="who">
+      <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="whotext">
+        <h1 class="appname">Akko Fakko</h1>
+        <span class="title" id="topStatus">nothing logged</span>
+      </span>
+    </div>
+    <button type="button" class="btn line small" id="settingsBtn" aria-label="open settings"><span aria-hidden="true">⚙</span> Settings</button>
+  </header>
+
+  <main id="main">
+    <section role="tabpanel" id="panel-today" aria-labelledby="tab-today" tabindex="-1"></section>
+    <section role="tabpanel" id="panel-foods" aria-labelledby="tab-foods" tabindex="-1" hidden></section>
+    <section role="tabpanel" id="panel-weight" aria-labelledby="tab-weight" tabindex="-1" hidden></section>
+    <section role="tabpanel" id="panel-journal" aria-labelledby="tab-journal" tabindex="-1" hidden></section>
+    <section role="tabpanel" id="panel-review" aria-labelledby="tab-review" tabindex="-1" hidden></section>
+    <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="-1" hidden></section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Main sections">
+  <div class="dock" id="dock" hidden></div>
+  <div class="inner" role="tablist" aria-label="Sections"></div>
+</nav>
+
+<div class="toaster" aria-live="polite"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/ui.js"></script>
+<script src="js/store.js"></script>
+<script src="js/numpad.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/barcode.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

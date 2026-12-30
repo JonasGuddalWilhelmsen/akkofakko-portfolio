@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything the app keeps lives in the WebView's own storage, which Android
+     backs up with the app. Nothing else is written to disk. -->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="sharedpref" path="." />
+    <exclude domain="file" path="." />
+</full-backup-content>

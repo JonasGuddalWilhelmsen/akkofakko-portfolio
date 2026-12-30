@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akko Fakko — Command bar Foods</title>
+<style>
+* { box-sizing: border-box; }
+html { background: #50565c; color-scheme: dark; }
+body {
+  margin: 0; padding: 20px 0 40px; background: #50565c; color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.caption {
+  width: min(390px, 100%); margin: 0 auto 8px;
+  font-size: 1rem; font-weight: 650; line-height: 1.3; color: #fff;
+}
+
+/* ---------- Screen shell and tokens ---------- */
+.screen {
+  --ink: #0f1317;
+  --nav: #151c23;
+  --nav-border: #687989;
+  --nav-active: #232d38;
+  --card-start: #242e38;
+  --card-end: #1a222a;
+  --card-bg: #242e38;
+  --raised: #232d38;
+  --raised-2: #293540;
+  --field: #111920;
+  --text: #f4f5f2;
+  --muted: #b9c6d2;
+  --blue: #a8c8ff;
+  --focus: #a8c8ff;
+  --yellow: #f2ce45;
+  --on-yellow: #161a16;
+  --yellow-edge: #f2ce45;
+  --sand: #e0bd8a;
+  --mint: #9ad7cb;
+  --line: #8194a8;
+  --edge: #748597;
+  --divider: #6b7b8b;
+  --selected-bg: #263d78;
+  --selected-border: #a8c8ff;
+  --on-selected: #ffffff;
+  --icon-bg: #1b2530;
+  --dock-icon-bg: #293540;
+  --capsule-start: #2b3845;
+  --capsule-end: #1c2630;
+  --capsule-bg: #1c2630;
+  --sheet-row-bg: #232d38;
+  --shadow: rgba(0, 0, 0, .28);
+  --dock-shadow: rgba(0, 0, 0, .55);
+  --sheet-shadow: rgba(0, 0, 0, .66);
+
+  width: min(390px, 100%); height: 844px; margin: 0 auto 40px;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+  container: screen / inline-size;
+  background: var(--ink); color: var(--text);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+  font-size: 1rem; line-height: 1.35;
+}
+.screen.light {
+  color-scheme: light;
+  --ink: #f2ede2;
+  --nav: #fbf8f1;
+  --nav-border: #73767d;
+  --nav-active: #e9e2d4;
+  --card-start: #fbf8f1;
+  --card-end: #f4efe4;
+  --card-bg: #f4efe4;
+  --raised: #fbf8f1;
+  --raised-2: #fffdf8;
+  --field: #fffdf8;
+  --text: #161920;
+  --muted: #384050;
+  --blue: #1e3fa3;
+  --focus: #1e3fa3;
+  --yellow: #f2ce45;
+  --on-yellow: #161a16;
+  --yellow-edge: #675920;
+  --sand: #8c6730;
+  --mint: #145c4c;
+  --line: #73767d;
+  --edge: #73767d;
+  --divider: #73767d;
+  --selected-bg: #1e3fa3;
+  --selected-border: #1e3fa3;
+  --on-selected: #ffffff;
+  --icon-bg: #fbf8f1;
+  --dock-icon-bg: #fbf8f1;
+  --capsule-start: #fffdf8;
+  --capsule-end: #f2ecdf;
+  --capsule-bg: #f2ecdf;
+  --sheet-row-bg: #fbf8f1;
+  --shadow: rgba(68, 52, 18, .16);
+  --dock-shadow: rgba(44, 34, 18, .26);
+  --sheet-shadow: rgba(44, 34, 18, .30);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .26);
+}
+
+.screen button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.screen input:focus-visible { outline: none; }
+
+.scroll {
+  min-height: 0; overflow: auto; padding: 14px 18px 24px;
+  scrollbar-width: none; scroll-padding: 12px;
+}
+.scroll::-webkit-scrollbar { display: none; }
+.scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* ---------- Page header ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  font-size: 1.0625rem; font-weight: 760; letter-spacing: -.01em; white-space: nowrap;
+}
+.brandmark {
+  width: 34px; height: 34px; flex: none; background: #202b43;
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+  padding-bottom: 8px; position: relative;
+}
+.brandmark i { width: 4px; height: 7px; border-radius: 2px; background: #a8c8ff; }
+.brandmark i:nth-child(2) { height: 11px; }
+.brandmark i:nth-child(3) { height: 15px; }
+.brandmark::after {
+  content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: #f2ce45; top: 5px; right: 8px;
+}
+.icon-btn {
+  flex: none; width: 44px; height: 44px; padding: 0; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--icon-bg); color: var(--text);
+  display: grid; place-items: center;
+}
+.icon-btn svg { width: 22px; height: 22px; }
+
+.heading { margin: 11px 0 14px; }
+.eyebrow {
+  font-size: .875rem; line-height: 1.2; font-weight: 750;
+  letter-spacing: .085em; text-transform: uppercase; color: var(--blue);
+}
+h1 {
+  margin-top: 4px; font-size: 1.875rem; line-height: 1.05;
+  font-weight: 800; letter-spacing: -.03em;
+}
+.subline { margin-top: 6px; font-size: 1rem; line-height: 1.35; font-weight: 500; color: var(--muted); }
+
+/* ---------- Search ---------- */
+.search {
+  display: flex; align-items: center; gap: 9px; min-height: 56px;
+  padding: 0 14px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--field); color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+}
+.search.has-clear { padding-right: 5px; }
+.search:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.search-icon { width: 22px; height: 22px; flex: none; color: var(--blue); }
+.search input {
+  flex: 1 1 auto; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0;
+  background: transparent; color: var(--text);
+  font-size: 1.0625rem; font-weight: 550; line-height: 1.2;
+  appearance: none; -webkit-appearance: none;
+}
+.search input::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.clear {
+  flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); display: grid; place-items: center;
+}
+.clear svg { width: 20px; height: 20px; }
+
+/* ---------- Segmented control ---------- */
+.seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  margin-top: 12px; padding: 4px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--field);
+}
+.seg button {
+  min-width: 0; min-height: 44px; padding: 4px 6px;
+  border: 1px solid transparent; border-radius: 14px; background: transparent;
+  color: var(--text); display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: min(1rem, 4.3cqw); line-height: 1.2; font-weight: 650;
+}
+.seg button svg { width: 16px; height: 16px; flex: none; }
+.seg button[aria-pressed="true"] {
+  background: var(--selected-bg); border-color: var(--selected-border);
+  color: var(--on-selected); font-weight: 750;
+}
+
+/* ---------- Favourites card ---------- */
+.fav-card {
+  margin-top: 14px; padding: 13px 14px 3px;
+  border: 1px solid var(--edge); border-top-color: var(--line); border-radius: 22px;
+  background-color: var(--card-bg);
+  background-image: linear-gradient(160deg, var(--card-start), var(--card-end));
+  box-shadow: 0 8px 20px var(--shadow);
+}
+.fav-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 9px; }
+h2 { font-size: 1.25rem; line-height: 1.2; font-weight: 760; letter-spacing: -.02em; }
+.count { font-size: .875rem; line-height: 1.3; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kind { font-weight: 750; color: var(--text); }
+
+/* ---------- List rows ---------- */
+.item {
+  display: grid; grid-template-columns: minmax(0, 1fr) 44px auto;
+  align-items: center; column-gap: 6px; padding: 11px 0 12px;
+}
+.fav-list .item { border-top: 1px solid var(--divider); }
+.item-text { min-width: 0; }
+.item h3 {
+  font-size: 1.0625rem; line-height: 1.25; font-weight: 700;
+  letter-spacing: -.012em; overflow-wrap: break-word;
+}
+.meta {
+  margin-top: 4px; font-size: .875rem; line-height: 1.4;
+  font-weight: 450; color: var(--muted); overflow-wrap: break-word;
+}
+.macro { display: inline-block; margin-top: 1px; white-space: nowrap; }
+.heart {
+  width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: transparent; color: var(--text);
+  display: grid; place-items: center;
+}
+.heart svg { width: 22px; height: 22px; fill: none; stroke: currentColor; }
+.heart[aria-pressed="true"] {
+  background: var(--selected-bg); border-color: var(--selected-border); color: var(--on-selected);
+}
+.heart[aria-pressed="true"] svg { fill: currentColor; }
+.log {
+  min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 13px;
+  border: 1px solid var(--blue); background: transparent; color: var(--text);
+  font-size: 1rem; line-height: 1; font-weight: 700; white-space: nowrap;
+}
+
+/* ---------- Hints and list sections ---------- */
+.hint {
+  display: flex; align-items: flex-start; gap: 9px; margin: 14px 4px 0;
+  color: var(--muted); font-size: 1rem; line-height: 1.4; font-weight: 500;
+}
+.hint svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--blue); }
+.result-section { margin-top: 16px; }
+.result-count { margin: 0 2px 8px; font-size: .875rem; line-height: 1.35; font-weight: 650; color: var(--muted); }
+.result-item { border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); padding: 12px 0; }
+.result-section + .fav-card { margin-top: 16px; }
+
+.list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 16px 2px 8px; }
+.recipe-list .item { padding: 12px 0; border-top: 1px solid var(--divider); }
+.recipe-list .item:last-child { border-bottom: 1px solid var(--divider); }
+
+/* ---------- Floating command bar + bottom nav ---------- */
+.dock { padding: 6px 14px 8px; background: var(--ink); }
+.capsule {
+  display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 6px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background-color: var(--capsule-bg);
+  background-image: linear-gradient(165deg, var(--capsule-start), var(--capsule-end));
+  box-shadow: 0 10px 24px var(--dock-shadow), 0 2px 4px var(--dock-shadow);
+}
+.scan {
+  flex: 1 1 auto; min-width: 0; height: 50px; padding: 0 10px 0 12px;
+  border: 1px solid var(--yellow-edge); border-radius: 999px;
+  background: var(--yellow); color: var(--on-yellow);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 1rem; line-height: 1; font-weight: 780; white-space: nowrap;
+  container: scan / inline-size;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.scan svg { width: 23px; height: 23px; flex: none; }
+.scan-label { display: inline-flex; align-items: center; white-space: nowrap; }
+.scan-label .short { display: none; }
+/* The scan button is its own query container, so this threshold is measured in
+   the button's own em: it flips to the short word both when the phone is narrow
+   and when the user's text size grows, keeping the label unclipped. */
+@container scan (max-width: 8.5em) {
+  .scan-label .long { display: none; }
+  .scan-label .short { display: inline; }
+}
+.dock-icon {
+  flex: none; width: 50px; height: 50px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--dock-icon-bg); color: var(--text);
+  display: grid; place-items: center;
+}
+.dock-icon svg { width: 24px; height: 24px; }
+
+.nav {
+  display: flex; align-items: center; gap: 2px;
+  min-height: 75px; padding: 6px 8px 7px; background: var(--nav);
+  border-top: 1px solid var(--divider);
+}
+.nav button {
+  flex: 1 1 0; min-width: 0; min-height: 58px; padding: 3px 0;
+  border: 1px solid transparent; border-radius: 16px; background: transparent;
+  color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: .875rem; line-height: 1.2; font-weight: 600; letter-spacing: -.005em;
+}
+.nav button .icon { width: 22px; height: 22px; flex: none; }
+.nav button[aria-current="page"] {
+  background: var(--nav-active); border-color: var(--line); color: var(--text); font-weight: 780;
+}
+.nav-label { display: block; max-width: 100%; white-space: nowrap; }
+
+/* ---------- More sheet ---------- */
+.more-screen { display: block; }
+.underlay { position: absolute; inset: 0; z-index: 0; background: var(--ink); overflow: hidden; }
+.underlay-inner { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: 100%; }
+.underlay .scroll { overflow: hidden; }
+.scrim { position: absolute; inset: 0; z-index: 4; background: rgba(5, 9, 13, .76); }
+.sheet {
+  position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 158px;
+  max-height: calc(100% - 174px); overflow: auto; scrollbar-width: none;
+  padding: 10px 14px 16px; border: 1px solid var(--line); border-radius: 26px;
+  background-color: var(--card-bg);
+  background-image: linear-gradient(165deg, var(--card-start), var(--card-end));
+  color: var(--text);
+  box-shadow: 0 18px 44px var(--sheet-shadow), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.sheet::-webkit-scrollbar { display: none; }
+.handle { width: 40px; height: 4px; margin: 0 auto 10px; border-radius: 999px; background: var(--muted); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.sheet-head .eyebrow { margin-bottom: 3px; }
+.sheet-title { font-size: 1.25rem; line-height: 1.2; font-weight: 760; letter-spacing: -.02em; }
+.sheet-close {
+  flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--dock-icon-bg); color: var(--text);
+  display: grid; place-items: center;
+}
+.sheet-close svg { width: 21px; height: 21px; }
+.sheet-actions { display: grid; gap: 8px; }
+.sheet-action {
+  width: 100%; min-height: 56px; padding: 8px 10px 8px 12px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--sheet-row-bg); color: var(--text);
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) 20px; align-items: center; column-gap: 10px;
+  text-align: left; font-size: 1.0625rem; line-height: 1.22; font-weight: 700;
+}
+.sheet-action .act { width: 24px; height: 24px; color: var(--blue); justify-self: center; }
+.sheet-action .chev { width: 20px; height: 20px; color: var(--muted); justify-self: end; }
+
+/* ---------- Narrow screens (320 px) ---------- */
+@container screen (max-width: 352px) {
+  .scroll { padding: 12px 14px 24px; }
+  .dock { padding-left: 10px; padding-right: 10px; }
+  .capsule { padding: 0 5px; }
+  .scan { height: 48px; padding: 0 9px 0 11px; gap: 6px; }
+  .scan svg { width: 22px; height: 22px; }
+  .dock-icon { width: 48px; height: 48px; }
+  .dock-icon svg { width: 23px; height: 23px; }
+  .search input { font-size: 16px; }
+  .seg button { font-size: min(1rem, 4.7cqw); gap: 0; padding-left: 3px; padding-right: 3px; }
+  .seg button svg { display: none; }
+  .nav { padding-left: 5px; padding-right: 5px; gap: 2px; }
+  .nav button { padding-left: 1px; padding-right: 1px; font-size: .74rem; letter-spacing: -.02em; }
+  .fav-card { padding-left: 12px; padding-right: 12px; }
+  .item { column-gap: 5px; }
+  .sheet { left: 10px; right: 10px; padding-left: 12px; padding-right: 12px; }
+  .sheet-action { padding-left: 10px; padding-right: 8px; column-gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     01 · Library — default Foods tab, dark, top of scroll
+     ===================================================================== -->
+<h2 class="caption">01 · Foods — Favourites view, recipes and foods together</h2>
+<section class="screen" data-name="library" aria-label="Foods">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods content">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Akko Fakko</span>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </header>
+
+    <div class="heading">
+      <p class="eyebrow">Your library</p>
+      <h1>Foods</h1>
+      <p class="subline">668 foods · 664 recipes</p>
+    </div>
+
+    <div class="search">
+      <label class="sr-only" for="q-library">Search foods and recipes</label>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q-library" type="search" placeholder="Search foods and recipes" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="seg" role="group" aria-label="Library view">
+      <button type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>
+        Favourites
+      </button>
+      <button type="button" aria-pressed="false">Recipes</button>
+      <button type="button" aria-pressed="false">Foods</button>
+    </div>
+
+    <section class="recipe-section" aria-label="Favourites">
+      <div class="list-head">
+        <h2>Favourites</h2>
+        <span class="count">4 saved<span class="sr-only">, recipes and foods</span></span>
+      </div>
+      <div class="recipe-list">
+        <div class="item">
+          <div class="item-text">
+            <h3>Breakfast bowl</h3>
+            <p class="meta"><span class="kind">recipe</span> · 1 of 2 portions · 320 kcal · P18 F12 C34</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Breakfast bowl from favourites" data-item="Breakfast bowl">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Breakfast bowl">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Rice</h3>
+            <p class="meta"><span class="kind">food</span> · 130 kcal · P2.7 F0.3 C28 / 100 g</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Rice from favourites" data-item="Rice">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Rice">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta"><span class="kind">recipe</span> · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Overnight oats from favourites" data-item="Overnight oats">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Overnight oats">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta"><span class="kind">food</span> · 34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites" data-item="Tine sa Fettfri Skummet Melk">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add to library">
+    <div class="capsule">
+      <button class="scan" type="button" aria-label="Scan a barcode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.2V5.8A1.8 1.8 0 0 1 5.8 4h2.4M15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4M20 15.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4M8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4"/><path d="M7.5 8.2v7.6M10.5 8.2v7.6M13.5 8.2v7.6M16.5 8.2v7.6"/></svg>
+        <span class="scan-label"><span class="long">Scan barcode</span><span class="short">Scan</span></span>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New recipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h8.2L18.5 7.8V20.5H6z"/><path d="M14.2 3.5v4.3h4.3"/><path d="M9.2 13.8h5.6M12 11v5.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New food from a photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 7h2.4l1.4-2.2h6.8L16.8 7h2.4A2 2 0 0 1 21.2 9v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="More ways to add" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.2" width="16" height="15" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3.6" width="16" height="16.8" rx="4"/><path d="M8 14.4a4.8 4.8 0 0 1 8 0"/><path d="M12 14.4 14.1 11.2"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 20h15"/><path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3.6" width="14" height="16.8" rx="3"/><path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<!-- =====================================================================
+     02 · Recipes — Recipes selected, long list, fixed dock
+     ===================================================================== -->
+<h2 class="caption">02 · Foods — Recipes selected, long list, fixed dock</h2>
+<section class="screen" data-name="recipes" aria-label="Foods, recipes view">
+  <div class="scroll" tabindex="0" role="region" aria-label="Recipes content">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Akko Fakko</span>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </header>
+
+    <div class="heading">
+      <p class="eyebrow">Your library</p>
+      <h1>Foods</h1>
+      <p class="subline">668 foods · 664 recipes</p>
+    </div>
+
+    <div class="search">
+      <label class="sr-only" for="q-recipes">Search foods and recipes</label>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q-recipes" type="search" placeholder="Search foods and recipes" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="seg" role="group" aria-label="Library view">
+      <button type="button" aria-pressed="false">Favourites</button>
+      <button type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>
+        Recipes
+      </button>
+      <button type="button" aria-pressed="false">Foods</button>
+    </div>
+
+    <section class="recipe-section" aria-label="Recipes">
+      <div class="list-head">
+        <h2>Recipes</h2>
+        <span class="count">664 saved</span>
+      </div>
+      <div class="recipe-list">
+        <div class="item">
+          <div class="item-text">
+            <h3>Chicken and rice bowl</h3>
+            <p class="meta">2 portions · 430 kcal per portion<br><span class="macro">P32 F17 C40</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Chicken and rice bowl from favourites" data-item="Chicken and rice bowl">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Chicken and rice bowl">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Pasta bolognese</h3>
+            <p class="meta">2 portions · 520 kcal per portion<br><span class="macro">P28 F21 C55</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Pasta bolognese to favourites" data-item="Pasta bolognese">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Pasta bolognese">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Vegetable soup</h3>
+            <p class="meta">2 portions · 310 kcal per portion<br><span class="macro">P12 F14 C34</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Vegetable soup from favourites" data-item="Vegetable soup">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Vegetable soup">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Lentil curry</h3>
+            <p class="meta">2 portions · 360 kcal per portion<br><span class="macro">P11 F18 C41</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Lentil curry to favourites" data-item="Lentil curry">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Lentil curry">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Tofu stir-fry</h3>
+            <p class="meta">2 portions · 480 kcal per portion<br><span class="macro">P24 F16 C58</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Tofu stir-fry to favourites" data-item="Tofu stir-fry">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Tofu stir-fry">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Salmon with potatoes</h3>
+            <p class="meta">2 portions · 540 kcal per portion<br><span class="macro">P31 F22 C54</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Salmon with potatoes from favourites" data-item="Salmon with potatoes">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Salmon with potatoes">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Beef tacos</h3>
+            <p class="meta">2 portions · 510 kcal per portion<br><span class="macro">P34 F18 C52</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Beef tacos to favourites" data-item="Beef tacos">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Beef tacos">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Greek yoghurt and berries</h3>
+            <p class="meta">2 portions · 470 kcal per portion<br><span class="macro">P36 F20 C38</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Greek yoghurt and berries from favourites" data-item="Greek yoghurt and berries">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Greek yoghurt and berries">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Turkey wrap</h3>
+            <p class="meta">2 portions · 530 kcal per portion<br><span class="macro">P38 F19 C54</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Turkey wrap to favourites" data-item="Turkey wrap">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Turkey wrap">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Egg and avocado toast</h3>
+            <p class="meta">2 portions · 450 kcal per portion<br><span class="macro">P30 F22 C36</span></p>
+          </div>
+          <button class="heart" type="button" aria-pressed="false" aria-label="Add Egg and avocado toast to favourites" data-item="Egg and avocado toast">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Egg and avocado toast">Log</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add to library">
+    <div class="capsule">
+      <button class="scan" type="button" aria-label="Scan a barcode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.2V5.8A1.8 1.8 0 0 1 5.8 4h2.4M15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4M20 15.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4M8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4"/><path d="M7.5 8.2v7.6M10.5 8.2v7.6M13.5 8.2v7.6M16.5 8.2v7.6"/></svg>
+        <span class="scan-label"><span class="long">Scan barcode</span><span class="short">Scan</span></span>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New recipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h8.2L18.5 7.8V20.5H6z"/><path d="M14.2 3.5v4.3h4.3"/><path d="M9.2 13.8h5.6M12 11v5.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New food from a photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 7h2.4l1.4-2.2h6.8L16.8 7h2.4A2 2 0 0 1 21.2 9v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="More ways to add" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.2" width="16" height="15" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3.6" width="16" height="16.8" rx="4"/><path d="M8 14.4a4.8 4.8 0 0 1 8 0"/><path d="M12 14.4 14.1 11.2"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 20h15"/><path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3.6" width="14" height="16.8" rx="3"/><path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<!-- =====================================================================
+     03 · Search — Foods selected, query "skummet", one match
+     ===================================================================== -->
+<h2 class="caption">03 · Foods — search “skummet”, one match</h2>
+<section class="screen" data-name="search" aria-label="Foods search results">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods search content">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Akko Fakko</span>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </header>
+
+    <div class="heading">
+      <p class="eyebrow">Your library</p>
+      <h1>Foods</h1>
+      <p class="subline">668 foods · 664 recipes</p>
+    </div>
+
+    <div class="search has-clear">
+      <label class="sr-only" for="q-search">Search foods and recipes</label>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q-search" type="search" value="skummet" placeholder="Search foods and recipes" autocomplete="off" spellcheck="false" aria-controls="search-results">
+      <button class="clear" type="button" aria-label="Clear search" aria-controls="search-results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="seg" role="group" aria-label="Library view">
+      <button type="button" aria-pressed="false">Favourites</button>
+      <button type="button" aria-pressed="false">Recipes</button>
+      <button type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>
+        Foods
+      </button>
+    </div>
+
+    <section class="result-section" id="search-results" aria-label="Foods matching skummet">
+      <p class="result-count" role="status">1 of 669 foods match</p>
+      <div class="item result-item">
+        <div class="item-text">
+          <h3>Tine sa Fettfri Skummet Melk</h3>
+          <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+        </div>
+        <button class="heart" type="button" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites" data-item="Tine sa Fettfri Skummet Melk">
+          <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+        </button>
+        <button class="log" type="button" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+      </div>
+    </section>
+
+    <p class="hint search-hint" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <span>668 foods saved. Start typing to search.</span>
+    </p>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add to library">
+    <div class="capsule">
+      <button class="scan" type="button" aria-label="Scan a barcode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.2V5.8A1.8 1.8 0 0 1 5.8 4h2.4M15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4M20 15.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4M8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4"/><path d="M7.5 8.2v7.6M10.5 8.2v7.6M13.5 8.2v7.6M16.5 8.2v7.6"/></svg>
+        <span class="scan-label"><span class="long">Scan barcode</span><span class="short">Scan</span></span>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New recipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h8.2L18.5 7.8V20.5H6z"/><path d="M14.2 3.5v4.3h4.3"/><path d="M9.2 13.8h5.6M12 11v5.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New food from a photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 7h2.4l1.4-2.2h6.8L16.8 7h2.4A2 2 0 0 1 21.2 9v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="More ways to add" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.2" width="16" height="15" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3.6" width="16" height="16.8" rx="4"/><path d="M8 14.4a4.8 4.8 0 0 1 8 0"/><path d="M12 14.4 14.1 11.2"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 20h15"/><path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3.6" width="14" height="16.8" rx="3"/><path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<!-- =====================================================================
+     04 · Light — light theme of the default library view
+     ===================================================================== -->
+<h2 class="caption">04 · Foods — light theme, Favourites view</h2>
+<section class="screen light" data-name="light" aria-label="Foods, light theme">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods content">
+    <header class="top">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Akko Fakko</span>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </header>
+
+    <div class="heading">
+      <p class="eyebrow">Your library</p>
+      <h1>Foods</h1>
+      <p class="subline">668 foods · 664 recipes</p>
+    </div>
+
+    <div class="search">
+      <label class="sr-only" for="q-light">Search foods and recipes</label>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q-light" type="search" placeholder="Search foods and recipes" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="seg" role="group" aria-label="Library view">
+      <button type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>
+        Favourites
+      </button>
+      <button type="button" aria-pressed="false">Recipes</button>
+      <button type="button" aria-pressed="false">Foods</button>
+    </div>
+
+    <section class="recipe-section" aria-label="Favourites">
+      <div class="list-head">
+        <h2>Favourites</h2>
+        <span class="count">4 saved<span class="sr-only">, recipes and foods</span></span>
+      </div>
+      <div class="recipe-list">
+        <div class="item">
+          <div class="item-text">
+            <h3>Breakfast bowl</h3>
+            <p class="meta"><span class="kind">recipe</span> · 1 of 2 portions · 320 kcal · P18 F12 C34</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Breakfast bowl from favourites" data-item="Breakfast bowl">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Breakfast bowl">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Rice</h3>
+            <p class="meta"><span class="kind">food</span> · 130 kcal · P2.7 F0.3 C28 / 100 g</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Rice from favourites" data-item="Rice">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Rice">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta"><span class="kind">recipe</span> · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Overnight oats from favourites" data-item="Overnight oats">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Overnight oats">Log</button>
+        </div>
+        <div class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta"><span class="kind">food</span> · 34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <button class="heart" type="button" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites" data-item="Tine sa Fettfri Skummet Melk">
+            <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.1S4.8 15.7 4.8 10.1A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.2 2.6c0 5.6-7.2 10-7.2 10z"/></svg>
+          </button>
+          <button class="log" type="button" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add to library">
+    <div class="capsule">
+      <button class="scan" type="button" aria-label="Scan a barcode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.2V5.8A1.8 1.8 0 0 1 5.8 4h2.4M15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v2.4M20 15.8v2.4a1.8 1.8 0 0 1-1.8 1.8h-2.4M8.2 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.4"/><path d="M7.5 8.2v7.6M10.5 8.2v7.6M13.5 8.2v7.6M16.5 8.2v7.6"/></svg>
+        <span class="scan-label"><span class="long">Scan barcode</span><span class="short">Scan</span></span>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New recipe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h8.2L18.5 7.8V20.5H6z"/><path d="M14.2 3.5v4.3h4.3"/><path d="M9.2 13.8h5.6M12 11v5.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="New food from a photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.8 7h2.4l1.4-2.2h6.8L16.8 7h2.4A2 2 0 0 1 21.2 9v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+      </button>
+      <button class="dock-icon" type="button" aria-label="More ways to add" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.2" width="16" height="15" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/><path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3.6" width="16" height="16.8" rx="4"/><path d="M8 14.4a4.8 4.8 0 0 1 8 0"/><path d="M12 14.4 14.1 11.2"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 20h15"/><path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3.6" width="14" height="16.8" rx="3"/><path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<!-- =====================================================================
+     05 · More — bottom sheet over the dimmed Foods tab and dock
+     ===================================================================== -->
+<h2 class="caption">05 · More sheet — secondary actions over dimmed Foods</h2>
+<section class="screen more-screen" data-name="more" aria-label="More ways to add">
+  <div class="underlay" aria-hidden="true" inert></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">Add to library</p>
+        <h2 class="sheet-title" id="more-title">More ways to add</h2>
+      </div>
+      <button class="sheet-close" type="button" aria-label="Close More ways to add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-actions">
+      <button class="sheet-action" type="button" aria-label="Look up a food by name">
+        <svg class="act" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 8.8h5M8 12h3.2"/></svg>
+        <span>Look up a food by name</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="sheet-action" type="button" aria-label="New food per 100 g">
+        <svg class="act" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M7.5 20h9M5 8h14"/><path d="M5 8 2.6 12.8a2.8 2.8 0 0 0 4.8 0zM19 8l2.4 4.8a2.8 2.8 0 0 1-4.8 0z"/></svg>
+        <span>New food per 100 g</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  // The More panel sits over the real Foods tab: clone its visible shell as an inert, dimmed underlay.
+  var lib = document.querySelector('.screen[data-name="library"]');
+  var underlay = document.querySelector('.more-screen .underlay');
+  if (lib && underlay) {
+    var inner = document.createElement('div');
+    inner.className = 'underlay-inner';
+    ['scroll', 'dock', 'nav'].forEach(function (cls) {
+      var node = lib.querySelector(':scope > .' + cls);
+      if (!node) return;
+      var copy = node.cloneNode(true);
+      copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+      copy.querySelectorAll('label[for]').forEach(function (el) { el.removeAttribute('for'); });
+      copy.querySelectorAll('[aria-controls]').forEach(function (el) { el.removeAttribute('aria-controls'); });
+      copy.querySelectorAll('[tabindex]').forEach(function (el) { el.removeAttribute('tabindex'); });
+      inner.appendChild(copy);
+    });
+    underlay.appendChild(inner);
+  }
+
+  // Real heart toggles: pressed state, fill and spoken label stay in sync.
+  document.querySelectorAll('.screen').forEach(function (screen) {
+    if (screen.classList.contains('more-screen')) return;
+    screen.querySelectorAll('.heart').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('aria-pressed') !== 'true';
+        var item = btn.getAttribute('data-item');
+        btn.setAttribute('aria-pressed', String(next));
+        btn.setAttribute('aria-label', (next ? 'Remove ' : 'Add ') + item + (next ? ' from favourites' : ' to favourites'));
+      });
+    });
+  });
+
+  // Clear search returns this static preview to the saved-foods hint.
+  document.querySelectorAll('.clear').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrap = btn.closest('.search');
+      var input = wrap && wrap.querySelector('input');
+      if (!input) return;
+      input.value = '';
+      input.focus();
+      var scroll = btn.closest('.scroll');
+      var results = scroll && scroll.querySelector('.result-section');
+      var hint = scroll && scroll.querySelector('.search-hint');
+      if (results) results.hidden = true;
+      if (hint) hint.hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

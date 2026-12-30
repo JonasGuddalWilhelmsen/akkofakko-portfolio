@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akko Fakko — Quiet dock — Foods</title>
+<style>
+  * { box-sizing:border-box; }
+  html { background:#50565c; color-scheme:dark; }
+  body {
+    margin:0; padding:20px 0 40px; color:#fff;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p { margin:0; }
+  button,input { font:inherit; }
+  button { cursor:pointer; color:inherit; }
+  ul { margin:0; padding:0; list-style:none; }
+  .sr-only {
+    position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+  }
+  .sprite { position:absolute; width:0; height:0; overflow:hidden; }
+  .icon { display:block; flex:none; width:24px; height:24px; }
+
+  .caption {
+    width:min(390px,100%); margin:0 auto 8px; padding:0 2px;
+    font-size:1rem; line-height:1.35; font-weight:650; color:#fff;
+  }
+
+  /* ---------- Screen shell + theme tokens ---------- */
+  .screen {
+    --ink:#0f1317; --card:#1a222a; --card-top:#242e38; --raised:#232d38; --raised-2:#293540;
+    --nav:#151c23; --dock:#151c23; --nav-active:#232d38;
+    --text:#f4f5f2; --muted:#b9c6d2; --blue:#a8c8ff; --on-blue:#0f1317;
+    --yellow:#f2ce45; --yellow-ink:#161a16; --yellow-edge:#f2ce45;
+    --line:#8194a8; --edge:#748597; --divider:#6b7b8b;
+    --field:#111920; --field-text:#f4f5f2;
+    --brand-bg:#202b43; --brand-bar:#a8c8ff; --brand-dot:#f2ce45;
+    --card-shadow:0 10px 24px rgba(0,0,0,.24); --footer-shadow:0 -8px 24px rgba(0,0,0,.18);
+    width:min(390px,100%); height:844px; margin:0 auto 40px;
+    display:grid; grid-template-rows:minmax(0,1fr) auto auto;
+    position:relative; overflow:hidden; container-type:inline-size;
+    background-color:var(--ink);
+    background-image:radial-gradient(120% 44% at 92% -6%, rgba(168,200,255,.09), transparent 62%);
+    color:var(--text); font-size:1rem; line-height:1.4;
+    box-shadow:0 16px 42px rgba(0,0,0,.34);
+  }
+  .screen.light {
+    color-scheme:light;
+    --ink:#f2ede2; --card:#f4efe4; --card-top:#fbf8f1; --raised:#fbf8f1; --raised-2:#f4efe4;
+    --nav:#fbf8f1; --dock:#fbf8f1; --nav-active:#e9e2d4;
+    --text:#161920; --muted:#384050; --blue:#1e3fa3; --on-blue:#fbf8f1;
+    --yellow:#f2ce45; --yellow-ink:#161a16; --yellow-edge:#675920;
+    --line:#73767d; --edge:#73767d; --divider:#73767d;
+    --field:#fffdf8; --field-text:#161920;
+    --card-shadow:0 10px 22px rgba(52,42,25,.10); --footer-shadow:0 -8px 22px rgba(52,42,25,.08);
+    background-image:radial-gradient(120% 44% at 92% -6%, rgba(255,255,255,.62), transparent 62%);
+  }
+  .screen button:focus-visible,
+  .screen input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .scroll:focus-visible { outline:3px solid var(--blue); outline-offset:-3px; }
+
+  .scroll {
+    overflow:auto; overscroll-behavior:contain;
+    padding:16px 16px 26px; scrollbar-width:none;
+  }
+  .scroll::-webkit-scrollbar { width:0; height:0; display:none; }
+
+  /* ---------- Page header ---------- */
+  .top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .top-text { min-width:0; }
+  .eyebrow {
+    display:flex; align-items:center; gap:8px;
+    color:var(--blue); font-size:.875rem; line-height:1.3; font-weight:750;
+    letter-spacing:.11em; text-transform:uppercase;
+  }
+  .brandmark {
+    width:22px; height:22px; flex:none; background:var(--brand-bg);
+    display:flex; align-items:flex-end; justify-content:center; gap:2px;
+    padding-bottom:5px; position:relative;
+    clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+  }
+  .brandmark i { width:2.5px; background:var(--brand-bar); border-radius:2px; height:5px; }
+  .brandmark i:nth-child(2) { height:8px; }
+  .brandmark i:nth-child(3) { height:11px; }
+  .brandmark::after {
+    content:""; position:absolute; width:3px; height:3px; border-radius:50%;
+    background:var(--brand-dot); top:4px; right:5px;
+  }
+  .page-title { margin-top:2px; font-size:1.875rem; line-height:1.06; font-weight:780; letter-spacing:-.035em; }
+  .icon-button {
+    width:48px; height:48px; min-width:48px; padding:0; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    background:var(--raised); border:1px solid var(--line); color:var(--text);
+  }
+  .icon-button .icon { width:22px; height:22px; }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background-color:var(--card);
+    background-image:linear-gradient(155deg,var(--card-top) 0%,var(--card) 78%);
+    border:1px solid var(--edge); border-top-color:var(--line);
+    border-radius:22px; padding:16px; box-shadow:var(--card-shadow);
+  }
+  .card + .card { margin-top:14px; }
+  .card h2 { font-size:1.25rem; line-height:1.2; font-weight:750; letter-spacing:-.022em; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+
+  /* ---------- Food rows ---------- */
+  .fav-list { margin-top:4px; }
+  .fav-list .item + .item { border-top:1px solid var(--divider); }
+  .fav-list .item:first-child { padding-top:7px; }
+  .fav-list .item:last-child { padding-bottom:3px; }
+  .item { display:flex; align-items:center; gap:8px; padding:10px 0; }
+  .item-text { flex:1 1 auto; min-width:0; }
+  .item-text h3 {
+    font-size:1.0625rem; line-height:1.25; font-weight:670;
+    letter-spacing:-.008em; color:var(--text); overflow-wrap:anywhere;
+  }
+  .meta { margin-top:3px; font-size:.875rem; line-height:1.35; color:var(--muted); overflow-wrap:anywhere; }
+  .item-actions { flex:none; display:flex; align-items:center; gap:6px; }
+  .heart {
+    width:44px; height:44px; min-width:44px; padding:0; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    background:transparent; border:1px solid var(--line); color:var(--blue);
+  }
+  .heart .icon { width:22px; height:22px; }
+  .heart[aria-pressed="true"] { border-color:var(--blue); }
+  .log {
+    min-width:54px; height:44px; padding:0 12px; flex:none;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:999px; border:1px solid var(--blue);
+    background:transparent; color:var(--text);
+    font-size:1rem; line-height:1; font-weight:700; white-space:nowrap;
+  }
+
+  /* ---------- Food library ---------- */
+  .search-wrap { position:relative; margin-top:10px; }
+  .search-wrap > .icon {
+    position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    width:22px; height:22px; color:var(--blue); pointer-events:none;
+  }
+  .search-input {
+    width:100%; height:52px; border-radius:16px;
+    border:1px solid var(--line); background:var(--field); color:var(--field-text);
+    padding:0 12px 0 43px; font-size:1.0625rem; line-height:1.3; font-weight:500;
+    appearance:none; -webkit-appearance:none;
+  }
+  .search-input::placeholder { color:var(--muted); opacity:1; font-weight:450; }
+  .search-input::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; display:none; }
+
+  .segmented { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+  .segmented button {
+    min-height:44px; padding:4px 8px; border-radius:999px;
+    border:1px solid var(--line); background:transparent; color:var(--text);
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    font-size:1rem; line-height:1.2; font-weight:650; white-space:nowrap;
+  }
+  .segmented button .icon { width:16px; height:16px; }
+  .segmented button[aria-pressed="true"] {
+    background:var(--blue); border-color:var(--blue); color:var(--on-blue); font-weight:780;
+  }
+
+  .lib-body { margin-top:10px; padding-top:8px; border-top:1px solid var(--divider); }
+  .empty-state {
+    display:flex; align-items:center; gap:11px;
+    padding:11px 12px; border-radius:16px;
+    border:1px solid var(--divider); background:var(--field);
+  }
+  .empty-icon {
+    width:40px; height:40px; flex:none; display:grid; place-items:center;
+    border-radius:50%; background:var(--card); border:1px solid var(--line); color:var(--blue);
+  }
+  .empty-icon .icon { width:20px; height:20px; }
+  .empty-copy { min-width:0; }
+  .empty-copy strong { display:block; font-size:1rem; line-height:1.3; font-weight:680; color:var(--text); }
+  .empty-copy .meta { margin-top:2px; }
+
+  .result-item { padding:2px 0 6px; }
+  .result-count { margin-top:2px; font-size:.875rem; line-height:1.35; font-weight:550; color:var(--muted); }
+
+  .recipe-list .item { padding:10px 0; }
+  .recipe-list .item:first-child { padding-top:2px; }
+  .recipe-list .item:last-child { padding-bottom:2px; }
+  .recipe-list .item + .item { border-top:1px solid var(--divider); }
+
+  /* ---------- Quiet dock ---------- */
+  .dock {
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; gap:2px;
+    padding:7px 12px 5px;
+    background:var(--dock); border-top:1px solid var(--edge);
+    box-shadow:var(--footer-shadow);
+  }
+  .dock-label {
+    text-align:center; font-size:.875rem; line-height:1.25; font-weight:750;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--blue);
+  }
+  .dock-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
+  .dock-slot { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; }
+  .dock-btn {
+    width:52px; height:52px; min-width:52px; padding:0; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+  }
+  .dock-btn .icon { width:26px; height:26px; }
+  .dock-btn.primary {
+    background:var(--yellow); color:var(--yellow-ink);
+    border:1px solid var(--yellow-edge); box-shadow:0 3px 10px rgba(0,0,0,.22);
+  }
+  .dock-btn.accent { background:var(--raised); color:var(--blue); border:1px solid var(--blue); }
+  .dock-btn.quiet { background:var(--raised); color:var(--text); border:1px solid var(--line); }
+  .dock-cue {
+    display:block; max-width:100%;
+    font-size:.875rem; line-height:1.25; font-weight:600; letter-spacing:-.005em;
+    color:var(--muted); white-space:nowrap;
+  }
+
+  /* ---------- Bottom navigation ---------- */
+  .nav {
+    display:flex; align-items:center; height:75px; padding:6px 8px 7px;
+    background:var(--nav); border-top:1px solid var(--divider);
+  }
+  .nav button {
+    flex:1 1 0; min-width:0; height:58px; padding:3px 0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border:1px solid transparent; border-radius:16px; background:transparent;
+    color:var(--muted); font-size:.875rem; line-height:1.2; font-weight:600; letter-spacing:-.005em;
+  }
+  .nav button .icon { width:22px; height:22px; }
+  .nav-label { display:block; max-width:100%; }
+  .nav button[aria-current="page"] {
+    background:var(--nav-active); border-color:var(--blue); color:var(--text); font-weight:780;
+  }
+
+  /* ---------- More sheet (floats just above the dimmed dock) ---------- */
+  .screen[data-name="more"] { grid-template-rows:minmax(0,1fr) auto auto auto; }
+  .scrim { position:absolute; inset:0; z-index:2; background:rgba(5,8,11,.68); }
+  .sheet {
+    position:relative; z-index:3; grid-row:2;
+    margin:0 8px 8px; padding:8px 14px 14px;
+    border-radius:22px; border:1px solid #8194a8;
+    background-color:#1a222a;
+    background-image:linear-gradient(160deg,#26323e 0%,#1a222a 74%);
+    color:#f4f5f2; box-shadow:0 18px 40px rgba(0,0,0,.52);
+  }
+  .handle { width:40px; height:4px; border-radius:99px; margin:0 auto 8px; background:#8194a8; }
+  .sheet-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .sheet-head-text { min-width:0; }
+  .sheet .eyebrow { color:#a8c8ff; }
+  .sheet h2 { margin-top:1px; font-size:1.25rem; line-height:1.18; font-weight:750; letter-spacing:-.02em; color:#f4f5f2; }
+  .close-btn {
+    width:44px; height:44px; min-width:44px; padding:0; flex:none;
+    display:grid; place-items:center; border-radius:50%;
+    background:#232d38; border:1px solid #8194a8; color:#f4f5f2;
+  }
+  .close-btn .icon { width:20px; height:20px; }
+  .sheet-actions { display:grid; gap:8px; margin-top:10px; }
+  .sheet-action {
+    display:flex; align-items:center; gap:10px; width:100%; min-height:60px;
+    padding:10px 12px; border-radius:18px; border:1px solid #8194a8;
+    background:#232d38; color:#f4f5f2; text-align:left;
+    font-size:1rem; line-height:1.25; font-weight:650;
+  }
+  .action-icon {
+    width:40px; height:40px; flex:none; display:grid; place-items:center;
+    border-radius:50%; background:#1a222a; border:1px solid #8194a8; color:#a8c8ff;
+  }
+  .action-icon .icon { width:20px; height:20px; }
+  .action-label { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .sheet-action .chev { width:18px; height:18px; color:#a8c8ff; }
+
+  /* ---------- Narrow screens (320px) ---------- */
+  @container (max-width: 340px) {
+    .scroll { padding-left:12px; padding-right:12px; }
+    .card { padding:14px; }
+    .dock { padding-left:8px; padding-right:8px; }
+    .nav { padding-left:2px; padding-right:2px; }
+    .nav button { font-size:.75rem; letter-spacing:-.03em; }
+    .dock-cue { font-size:.8125rem; }
+    .sheet { margin-left:6px; margin-right:6px; padding-left:12px; padding-right:12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Inline icon sprite: every icon is custom, stroke 2–2.2, round caps and joins. -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </g>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10.6" cy="10.6" r="6.4"/>
+      <path d="M15.5 15.5 20.5 20.5"/>
+    </g>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.2c-1.2-.9-7.6-5-7.6-10A4.35 4.35 0 0 1 12 7.5a4.35 4.35 0 0 1 7.6 2.7c0 5-6.4 9.1-7.6 10Z"/>
+    </g>
+  </symbol>
+  <symbol id="i-heart-fill" viewBox="0 0 24 24">
+    <path d="M12 20.2c-1.2-.9-7.6-5-7.6-10A4.35 4.35 0 0 1 12 7.5a4.35 4.35 0 0 1 7.6 2.7c0 5-6.4 9.1-7.6 10Z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.2V6.4A2.4 2.4 0 0 1 6.4 4h1.8"/>
+      <path d="M15.8 4h1.8A2.4 2.4 0 0 1 20 6.4v1.8"/>
+      <path d="M20 15.8v1.8a2.4 2.4 0 0 1-2.4 2.4h-1.8"/>
+      <path d="M8.2 20H6.4A2.4 2.4 0 0 1 4 17.6v-1.8"/>
+      <path d="M8 8.2v7.6M11 8.2v7.6M14 8.2v7.6M17 8.2v7.6"/>
+    </g>
+  </symbol>
+  <symbol id="i-recipe" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+      <path d="M6.5 2.5H20v19H6.5A2.5 2.5 0 0 1 4 19V5a2.5 2.5 0 0 1 2.5-2.5Z"/>
+      <path d="M12 7v5M9.5 9.5h5"/>
+    </g>
+  </symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.7A2.7 2.7 0 0 1 6.7 6h1.6l1.1-1.6a1.7 1.7 0 0 1 1.4-.7h2.4a1.7 1.7 0 0 1 1.4.7L15.7 6h1.6A2.7 2.7 0 0 1 20 8.7v7.6A2.7 2.7 0 0 1 17.3 19H6.7A2.7 2.7 0 0 1 4 16.3V8.7Z"/>
+      <circle cx="12" cy="12.4" r="3.3"/>
+    </g>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <g fill="currentColor" stroke="none">
+      <circle cx="5.5" cy="12" r="1.8"/>
+      <circle cx="12" cy="12" r="1.8"/>
+      <circle cx="18.5" cy="12" r="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12.6 9.6 17.2 19 7"/>
+    </g>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5.5 15.5 12 9 18.5"/>
+    </g>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </g>
+  </symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12.2 12.2 20a2 2 0 0 1-2.8 0L4 14.6V4h10.6l5.4 5.4a2 2 0 0 1 0 2.8Z"/>
+      <circle cx="8.4" cy="8.4" r="1.3"/>
+    </g>
+  </symbol>
+  <symbol id="i-today" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5.2" width="16" height="15" rx="3"/>
+      <path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/>
+      <circle cx="12" cy="14.8" r="1.25" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="i-foods" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 11.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8Z"/>
+      <path d="M9.4 8.2c.8-.9.2-1.7.2-2.8M14.2 8.2c.8-.9.2-1.7.2-2.8"/>
+    </g>
+  </symbol>
+  <symbol id="i-weight" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="3.6" width="16" height="16.8" rx="4"/>
+      <path d="M8 14.4a4.8 4.8 0 0 1 8 0"/>
+      <path d="M12 14.4 14.1 11.2"/>
+    </g>
+  </symbol>
+  <symbol id="i-review" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 20h15"/>
+      <path d="M7.5 20v-5.5M12 20V8.5M16.5 20v-8.5"/>
+    </g>
+  </symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="3.6" width="14" height="16.8" rx="3"/>
+      <path d="M8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h3.6"/>
+    </g>
+  </symbol>
+</svg>
+
+<h2 class="caption" id="cap-library">01 · Library — default Foods tab (dark)</h2>
+<section class="screen" data-name="library" aria-labelledby="cap-library">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods library">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Your library</p>
+        <h1 class="page-title">Foods</h1>
+      </div>
+      <button type="button" class="icon-button" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card fav-card">
+      <div class="card-head"><h2>Favourites</h2></div>
+      <ul class="fav-list" aria-label="Favourites">
+        <li class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta">recipe · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Overnight oats">Log</button>
+          </div>
+        </li>
+        <li class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card library-card">
+      <div class="card-head"><h2>Food library</h2></div>
+      <div class="search-wrap">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q-library">Search foods and recipes</label>
+        <input class="search-input" id="q-library" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented" role="group" aria-label="Food library view">
+        <button type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Foods</button>
+        <button type="button" aria-pressed="false">Recipes</button>
+      </div>
+      <div class="lib-body">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+          <div class="empty-copy">
+            <strong>668 foods saved.</strong>
+            <p class="meta">Start typing to search.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add food">
+    <span class="dock-label" aria-hidden="true">Add food</span>
+    <div class="dock-row">
+      <div class="dock-slot">
+        <button type="button" class="dock-btn primary" aria-label="Scan barcode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Barcode</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn accent" aria-label="New recipe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recipe"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Recipe</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="New food from a photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Photo</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="More ways to add food" aria-haspopup="dialog" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">More</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-foods"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<h2 class="caption" id="cap-recipes">02 · Recipes — long list, fixed dock (dark)</h2>
+<section class="screen" data-name="recipes" data-scroll="380" aria-labelledby="cap-recipes">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods library, recipes">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Your library</p>
+        <h1 class="page-title">Foods</h1>
+      </div>
+      <button type="button" class="icon-button" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card fav-card">
+      <div class="card-head"><h2>Favourites</h2></div>
+      <ul class="fav-list" aria-label="Favourites">
+        <li class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta">recipe · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Overnight oats">Log</button>
+          </div>
+        </li>
+        <li class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card library-card">
+      <div class="card-head"><h2>Food library</h2></div>
+      <div class="search-wrap">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q-recipes">Search recipes</label>
+        <input class="search-input" id="q-recipes" type="search" placeholder="Search recipes" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented" role="group" aria-label="Food library view">
+        <button type="button" aria-pressed="false">Foods</button>
+        <button type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Recipes</button>
+      </div>
+      <div class="lib-body">
+        <ul class="recipe-list" aria-label="Recipes">
+          <li class="item">
+            <div class="item-text">
+              <h3>Chicken and rice bowl</h3>
+              <p class="meta">2 portions · 430 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Chicken and rice bowl to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Chicken and rice bowl">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Pasta bolognese</h3>
+              <p class="meta">2 portions · 520 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Pasta bolognese to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Pasta bolognese">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Vegetable soup</h3>
+              <p class="meta">2 portions · 310 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Vegetable soup to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Vegetable soup">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Lentil curry</h3>
+              <p class="meta">2 portions · 290 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Lentil curry to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Lentil curry">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Tofu stir-fry</h3>
+              <p class="meta">2 portions · 450 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Tofu stir-fry to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Tofu stir-fry">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Salmon with potatoes</h3>
+              <p class="meta">2 portions · 490 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Salmon with potatoes to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Salmon with potatoes">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Beef tacos</h3>
+              <p class="meta">2 portions · 470 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Beef tacos to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Beef tacos">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Greek yoghurt and berries</h3>
+              <p class="meta">2 portions · 410 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Greek yoghurt and berries to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Greek yoghurt and berries">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Turkey wrap</h3>
+              <p class="meta">2 portions · 500 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Turkey wrap to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Turkey wrap">Log</button>
+            </div>
+          </li>
+          <li class="item">
+            <div class="item-text">
+              <h3>Egg and avocado toast</h3>
+              <p class="meta">2 portions · 440 kcal each</p>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="heart" aria-pressed="false" aria-label="Add Egg and avocado toast to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+              <button type="button" class="log" aria-label="Log Egg and avocado toast">Log</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add food">
+    <span class="dock-label" aria-hidden="true">Add food</span>
+    <div class="dock-row">
+      <div class="dock-slot">
+        <button type="button" class="dock-btn primary" aria-label="Scan barcode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Barcode</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn accent" aria-label="New recipe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recipe"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Recipe</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="New food from a photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Photo</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="More ways to add food" aria-haspopup="dialog" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">More</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-foods"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<h2 class="caption" id="cap-search">03 · Search — “skummet” (dark)</h2>
+<section class="screen" data-name="search" aria-labelledby="cap-search">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods library search">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Your library</p>
+        <h1 class="page-title">Foods</h1>
+      </div>
+      <button type="button" class="icon-button" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card fav-card">
+      <div class="card-head"><h2>Favourites</h2></div>
+      <ul class="fav-list" aria-label="Favourites">
+        <li class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta">recipe · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Overnight oats">Log</button>
+          </div>
+        </li>
+        <li class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card library-card">
+      <div class="card-head"><h2>Food library</h2></div>
+      <div class="search-wrap">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q-search">Search foods and recipes</label>
+        <input class="search-input" id="q-search" type="search" value="skummet" placeholder="Search foods" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented" role="group" aria-label="Food library view">
+        <button type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Foods</button>
+        <button type="button" aria-pressed="false">Recipes</button>
+      </div>
+      <div class="lib-body">
+        <div class="item result-item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="false" aria-label="Add Tine sa Fettfri Skummet Melk to favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </div>
+        <p class="result-count" role="status">1 of 669 foods match</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add food">
+    <span class="dock-label" aria-hidden="true">Add food</span>
+    <div class="dock-row">
+      <div class="dock-slot">
+        <button type="button" class="dock-btn primary" aria-label="Scan barcode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Barcode</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn accent" aria-label="New recipe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recipe"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Recipe</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="New food from a photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Photo</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="More ways to add food" aria-haspopup="dialog" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">More</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-foods"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<h2 class="caption" id="cap-light">04 · Light theme — Library</h2>
+<section class="screen light" data-name="light" aria-labelledby="cap-light">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods library, light theme">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Your library</p>
+        <h1 class="page-title">Foods</h1>
+      </div>
+      <button type="button" class="icon-button" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card fav-card">
+      <div class="card-head"><h2>Favourites</h2></div>
+      <ul class="fav-list" aria-label="Favourites">
+        <li class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta">recipe · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Overnight oats">Log</button>
+          </div>
+        </li>
+        <li class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card library-card">
+      <div class="card-head"><h2>Food library</h2></div>
+      <div class="search-wrap">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q-light">Search foods and recipes</label>
+        <input class="search-input" id="q-light" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented" role="group" aria-label="Food library view">
+        <button type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Foods</button>
+        <button type="button" aria-pressed="false">Recipes</button>
+      </div>
+      <div class="lib-body">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+          <div class="empty-copy">
+            <strong>668 foods saved.</strong>
+            <p class="meta">Start typing to search.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add food">
+    <span class="dock-label" aria-hidden="true">Add food</span>
+    <div class="dock-row">
+      <div class="dock-slot">
+        <button type="button" class="dock-btn primary" aria-label="Scan barcode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Barcode</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn accent" aria-label="New recipe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recipe"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Recipe</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="New food from a photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Photo</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="More ways to add food" aria-haspopup="dialog" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">More</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-foods"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+</section>
+
+<h2 class="caption" id="cap-more">05 · More — secondary actions sheet (dark)</h2>
+<section class="screen" data-name="more" aria-labelledby="cap-more">
+  <div class="scroll" tabindex="0" role="region" aria-label="Foods library" inert>
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>Your library</p>
+        <h1 class="page-title">Foods</h1>
+      </div>
+      <button type="button" class="icon-button" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
+    </header>
+
+    <div class="card fav-card">
+      <div class="card-head"><h2>Favourites</h2></div>
+      <ul class="fav-list" aria-label="Favourites">
+        <li class="item">
+          <div class="item-text">
+            <h3>Overnight oats</h3>
+            <p class="meta">recipe · 1 of 4 portions · 200 kcal · P20 F10 C0</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Overnight oats">Log</button>
+          </div>
+        </li>
+        <li class="item">
+          <div class="item-text">
+            <h3>Tine sa Fettfri Skummet Melk</h3>
+            <p class="meta">34 kcal · P3.6 F0.1 C4.7 / 100 g</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart-fill"/></svg></button>
+            <button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card library-card">
+      <div class="card-head"><h2>Food library</h2></div>
+      <div class="search-wrap">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q-more">Search foods and recipes</label>
+        <input class="search-input" id="q-more" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented" role="group" aria-label="Food library view">
+        <button type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Foods</button>
+        <button type="button" aria-pressed="false">Recipes</button>
+      </div>
+      <div class="lib-body">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+          <div class="empty-copy">
+            <strong>668 foods saved.</strong>
+            <p class="meta">Start typing to search.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <p class="eyebrow">More</p>
+        <h2 id="more-title">More ways to add</h2>
+      </div>
+      <button type="button" class="close-btn" aria-label="Close more actions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="sheet-action">
+        <span class="action-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+        <span class="action-label">Look up a food by name</span>
+        <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>
+      </button>
+      <button type="button" class="sheet-action">
+        <span class="action-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg></span>
+        <span class="action-label">New food per 100 g</span>
+        <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="dock" role="group" aria-label="Add food" inert>
+    <span class="dock-label" aria-hidden="true">Add food</span>
+    <div class="dock-row">
+      <div class="dock-slot">
+        <button type="button" class="dock-btn primary" aria-label="Scan barcode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Barcode</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn accent" aria-label="New recipe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-recipe"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Recipe</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="New food from a photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">Photo</span>
+      </div>
+      <div class="dock-slot">
+        <button type="button" class="dock-btn quiet" aria-label="More ways to add food" aria-haspopup="dialog" aria-expanded="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg></button>
+        <span class="dock-cue" aria-hidden="true">More</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary" inert>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-today"/></svg><span class="nav-label">Today</span></button>
+    <button type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-foods"/></svg><span class="nav-label">Foods</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg><span class="nav-label">Weight</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-review"/></svg><span class="nav-label">Review</span></button>
+    <button type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span class="nav-label">Journal</span></button>
+  </nav>
+
+  <div class="scrim" aria-hidden="true"></div>
+</section>
+
+<script>
+  document.querySelectorAll('.screen[data-scroll]').forEach(function (screen) {
+    var region = screen.querySelector('.scroll');
+    if (region) region.scrollTop = Number(screen.dataset.scroll) || 0;
+  });
+</script>
+</body>
+</html>

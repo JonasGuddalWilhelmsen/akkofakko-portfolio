@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Akko Fakko</string>
+    <string name="health_rationale_title">What Akko Fakko reads</string>
+    <!-- the camera screen for barcode and product QR scanning -->
+    <string name="scan_hint">Hold the barcode or QR code inside the frame. It reads by itself.</string>
+    <string name="scan_cancel">Cancel</string>
+</resources>

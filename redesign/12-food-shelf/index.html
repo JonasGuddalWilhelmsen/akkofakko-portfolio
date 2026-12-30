@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akko Fakko — Recipe shelf</title>
+<style>
+* { box-sizing:border-box }
+html { background:#50565c; color-scheme:dark; -webkit-text-size-adjust:100% }
+body {
+  margin:0; padding:22px 0 48px; color:#fff;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; font-size:1rem; line-height:1.35;
+}
+h1,h2,h3,p { margin:0 }
+ul { margin:0; padding:0; list-style:none }
+button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+input { font-family:inherit }
+svg { display:block }
+:focus-visible { outline:3px solid var(--blue,#a8c8ff); outline-offset:2px }
+.page-head { width:min(390px,100%); margin:0 auto 20px; padding:0 2px }
+.page-head h1 { font-size:1.375rem; line-height:1.2; letter-spacing:-.01em }
+.page-head p { margin-top:5px; font-size:.9375rem; line-height:1.4 }
+.caption { width:min(390px,100%); margin:0 auto 8px; padding:0 2px; font-size:1rem; line-height:1.3; letter-spacing:0; font-weight:650 }
+
+/* ---------- shared icon + screen shell ---------- */
+.ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+.screen {
+  --ink:#0f1317; --card-a:#242e38; --card-b:#1a222a;
+  --tile-a:#293540; --tile-b:#1e2832;
+  --raised:#232d38; --raised-2:#293540; --nav:#151c23; --nav-active:#232d38;
+  --text:#f4f5f2; --muted:#b9c6d2; --blue:#a8c8ff;
+  --yellow:#f2ce45; --yellow-ink:#161a16; --yellow-edge:#f2ce45;
+  --sand:#e0bd8a; --mint:#9ad7cb;
+  --line:#8194a8; --edge:#748597; --divider:#748597;
+  --field:#141c24; --badge:#22364c; --badge-line:#8194a8;
+  --sel-bg:#a8c8ff; --sel-ink:#0f1722; --sel-line:#a8c8ff;
+  --fav-bg:#22364c; --fav-ink:#a8c8ff;
+  --dock-a:#293540; --dock-b:#232d38;
+  --sheet-a:#293540; --sheet-b:#1b242d;
+  --scrim:rgba(5,8,12,.68);
+  --shadow:0 8px 18px rgba(0,0,0,.28);
+  --tile-shadow:0 6px 14px rgba(0,0,0,.22);
+  --soft:0 6px 14px rgba(0,0,0,.32);
+  --hero-shadow:0 15px 40px rgba(0,0,0,.32);
+  --foot:calc(76px + 75px + 8px);
+  background:var(--ink); color:var(--text);
+  width:min(390px,100%); height:844px; margin:0 auto 40px;
+  position:relative; overflow:hidden; container-type:inline-size;
+  display:grid; grid-template-rows:minmax(0,1fr) auto auto;
+  box-shadow:var(--hero-shadow);
+}
+.light {
+  color-scheme:light;
+  --ink:#f2ede2; --card-a:#fbf8f1; --card-b:#f4efe4;
+  --tile-a:#fffdf8; --tile-b:#f4efe4;
+  --raised:#ffffff; --raised-2:#ebe4d6; --nav:#fbf8f1; --nav-active:#ffffff;
+  --text:#161920; --muted:#384050; --blue:#1e3fa3;
+  --yellow:#f2ce45; --yellow-ink:#161a16; --yellow-edge:#675920;
+  --sand:#8c6730; --mint:#145c4c;
+  --line:#73767d; --edge:#73767d; --divider:#73767d;
+  --field:#ffffff; --badge:#e4ebf9; --badge-line:#73767d;
+  --sel-bg:#1e3fa3; --sel-ink:#ffffff; --sel-line:#1e3fa3;
+  --fav-bg:#1e3fa3; --fav-ink:#ffffff;
+  --dock-a:#ffffff; --dock-b:#f4efe4;
+  --sheet-a:#fbf8f1; --sheet-b:#f4efe4;
+  --scrim:rgba(15,19,24,.56);
+  --shadow:0 8px 18px rgba(68,52,18,.12);
+  --tile-shadow:0 6px 14px rgba(68,52,18,.10);
+  --soft:0 6px 14px rgba(68,52,18,.18);
+  --hero-shadow:0 15px 40px rgba(40,32,10,.22);
+  --foot:calc(76px + 75px + 8px);
+}
+
+/* ---------- scroll + header ---------- */
+.scroll { overflow:auto; min-height:0; padding:18px 18px 28px; scrollbar-width:none; scroll-padding:8px }
+.scroll::-webkit-scrollbar { display:none }
+.scroll:focus-visible { outline-offset:-3px }
+.top { margin-bottom:12px }
+.brand-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px }
+.brand { display:flex; align-items:center; gap:9px; min-width:0; font-size:1.0625rem; font-weight:750; letter-spacing:-.01em; line-height:1.2 }
+.brandmark {
+  width:34px; height:34px; flex:none; background:#202b43; position:relative;
+  display:flex; align-items:flex-end; justify-content:center; gap:3px; padding-bottom:8px;
+  clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
+}
+.brandmark i { width:4px; height:7px; background:#a8c8ff; border-radius:2px }
+.brandmark i:nth-child(2) { height:11px }
+.brandmark i:nth-child(3) { height:14px }
+.brandmark::after { content:""; position:absolute; width:5px; height:5px; top:5px; right:8px; border-radius:50%; background:#f2ce45 }
+.eyebrow { font-size:.875rem; line-height:1.25; letter-spacing:1.4px; text-transform:uppercase; font-weight:750; color:var(--blue) }
+.title { margin-top:2px; font-size:1.875rem; line-height:1.08; font-weight:750; letter-spacing:-.03em }
+
+.icon-btn {
+  flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center;
+  border-radius:50%; border:1px solid var(--line); background:var(--raised); color:var(--text);
+}
+.icon-btn .ic { width:21px; height:21px }
+
+/* ---------- search + segmented toggle ---------- */
+.search { position:relative; display:flex; align-items:center }
+.search .search-icon { position:absolute; left:15px; width:21px; height:21px; color:var(--blue); pointer-events:none }
+.search input {
+  width:100%; min-width:0; height:48px; padding:0 16px 0 46px;
+  border-radius:999px; border:1px solid var(--line); background:var(--field); color:var(--text);
+  font-size:1rem; font-weight:600; line-height:1.2; appearance:none; -webkit-appearance:none;
+}
+.search.has-clear input { padding-right:52px }
+.search input::placeholder { color:var(--muted); opacity:1; font-weight:500 }
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; display:none }
+.search .clear {
+  position:absolute; right:2px; top:2px; width:44px; height:44px; padding:0;
+  display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--muted);
+}
+.search .clear .ic { width:20px; height:20px }
+
+.seg {
+  display:flex; gap:4px; margin-top:10px; padding:4px; border-radius:999px;
+  background:var(--nav); border:1px solid var(--edge);
+}
+.seg-btn {
+  flex:1 1 0; min-width:0; min-height:44px; padding:0 10px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  border-radius:999px; border:1px solid transparent; background:transparent; color:var(--text);
+  font-size:1rem; font-weight:650; line-height:1.15; white-space:nowrap;
+}
+.seg-btn .check { display:none; width:18px; height:18px; stroke-width:2.6 }
+.seg-btn[aria-pressed="true"] { background:var(--sel-bg); border-color:var(--sel-line); color:var(--sel-ink); font-weight:750 }
+.seg-btn[aria-pressed="true"] .check { display:block }
+
+/* ---------- cards + food rows ---------- */
+.card {
+  background:linear-gradient(160deg,var(--card-a),var(--card-b));
+  border:1px solid var(--edge); border-top-color:var(--line);
+  border-radius:22px; padding:16px; box-shadow:var(--shadow);
+}
+.card-head { display:flex; align-items:baseline; justify-content:space-between; gap:6px 10px; flex-wrap:wrap }
+.card h2, .section-head h2 { font-size:1.25rem; line-height:1.2; font-weight:750; letter-spacing:-.015em }
+.note, .count { font-size:.875rem; line-height:1.3; font-weight:600; color:var(--muted) }
+.fav-card { margin-top:14px }
+.fav-list { margin-top:4px }
+.fav-row {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px auto; align-items:center; gap:8px;
+  padding:12px 0; border-bottom:1px solid var(--divider);
+}
+.fav-row:first-child { padding-top:10px }
+.fav-row:last-child { border-bottom:0; padding-bottom:2px }
+.food-text { min-width:0 }
+.food-text h3 { font-size:1.0625rem; line-height:1.25; font-weight:700; letter-spacing:-.005em; overflow-wrap:anywhere }
+.meta { margin-top:3px; font-size:.9375rem; line-height:1.35; color:var(--muted); overflow-wrap:anywhere }
+
+.heart {
+  flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center;
+  border-radius:50%; border:1px solid var(--edge); background:transparent; color:var(--text);
+}
+.heart .ic { width:22px; height:22px }
+.heart .ic path { fill:transparent }
+.heart[aria-pressed="true"] { background:var(--fav-bg); border-color:var(--blue); color:var(--fav-ink) }
+.heart[aria-pressed="true"] .ic path { fill:currentColor }
+
+.log {
+  flex:none; min-height:44px; padding:0 15px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; border:1px solid var(--blue); background:var(--field); color:var(--blue);
+  font-size:1rem; line-height:1.1; font-weight:750; letter-spacing:.01em; white-space:nowrap;
+}
+
+.badge {
+  flex:none; width:44px; height:44px; display:grid; place-items:center;
+  border-radius:14px; background:var(--badge); border:1px solid var(--badge-line); color:var(--blue);
+}
+.badge .ic { width:23px; height:23px }
+.lib-card { display:flex; align-items:center; gap:12px; margin-top:12px; padding:14px 16px }
+.lib-copy { min-width:0 }
+.lib-copy h2 { font-size:1.25rem; line-height:1.2; font-weight:750; letter-spacing:-.015em }
+.lib-copy p { margin-top:3px; font-size:.9375rem; line-height:1.35; color:var(--muted) }
+
+/* ---------- search results ---------- */
+.section-head { display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin:16px 2px 10px }
+.result-card { padding:16px }
+.result-row { display:grid; grid-template-columns:minmax(0,1fr) 44px auto; align-items:center; gap:8px }
+
+/* ---------- recipe shelf ---------- */
+.recipe-list { display:grid; gap:10px }
+.dish {
+  background:linear-gradient(165deg,var(--tile-a),var(--tile-b));
+  border:1px solid var(--edge); border-top-color:var(--line);
+  border-radius:20px; padding:12px 14px; box-shadow:var(--tile-shadow); min-width:0;
+}
+.dish-top { display:flex; align-items:center; gap:8px }
+.dish-top h3 { flex:1 1 0; min-width:0; font-size:1.125rem; line-height:1.22; font-weight:750; letter-spacing:-.012em; overflow-wrap:anywhere }
+.dish-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:6px; font-size:.9375rem; line-height:1.35; color:var(--muted) }
+.chip {
+  display:inline-flex; align-items:center; min-height:26px; padding:1px 10px; white-space:nowrap;
+  border-radius:999px; border:1px solid var(--badge-line); background:var(--badge); color:var(--text);
+  font-size:.875rem; line-height:1.25; font-weight:700;
+}
+.dish-foot { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:7px }
+.macros { flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; font-size:1rem; line-height:1.35; color:var(--text) }
+.macros span { white-space:nowrap }
+.macros span + span::before { content:"·"; display:inline-block; margin:0 7px; color:var(--muted); font-weight:700 }
+.macros b { margin-right:2px; color:var(--blue); font-weight:750 }
+
+/* ---------- fixed footer: dock + tab bar ---------- */
+.dock {
+  display:flex; align-items:center; justify-content:center;
+  padding:8px 16px 6px; background:var(--nav); border-top:1px solid var(--edge);
+}
+.dock-cluster {
+  display:flex; align-items:center; gap:14px; padding:5px 10px; border-radius:999px;
+  background:linear-gradient(180deg,var(--dock-a),var(--dock-b));
+  border:1px solid var(--line); box-shadow:var(--soft);
+}
+.dock-btn {
+  flex:none; width:48px; height:48px; padding:0; display:grid; place-items:center;
+  border-radius:50%; border:1px solid var(--blue); background:transparent; color:var(--blue);
+}
+.dock-btn .ic { width:24px; height:24px }
+.dock-btn.more { border-color:var(--line); color:var(--text) }
+.dock-btn.primary { width:52px; height:52px; background:var(--yellow); border-color:var(--yellow-edge); color:var(--yellow-ink) }
+.dock-btn.primary .ic { width:26px; height:26px; stroke-width:2.1 }
+
+.nav {
+  display:flex; align-items:stretch; gap:2px; min-height:75px;
+  padding:8px 8px 9px; background:var(--nav); border-top:1px solid var(--divider);
+}
+.nav-item {
+  flex:1 1 0; min-width:0; min-height:56px; padding:5px 2px 4px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border-radius:16px; border:1px solid transparent; background:transparent; color:var(--muted);
+  font-size:min(.8125rem,4cqw); line-height:1.15; font-weight:600; white-space:nowrap;
+}
+.nav-item .ic { width:23px; height:23px; stroke-width:1.9 }
+.nav-item[aria-current="page"] { background:var(--nav-active); border-color:var(--line); color:var(--text); font-weight:800 }
+.nav-item[aria-current="page"] .ic { color:var(--blue); stroke-width:2.1 }
+
+/* ---------- More sheet ---------- */
+.scrim { position:absolute; inset:0; z-index:5; background:var(--scrim) }
+.sheet {
+  position:absolute; z-index:6; left:10px; right:10px; bottom:var(--foot); padding:10px 16px 16px;
+  background:linear-gradient(180deg,var(--sheet-a),var(--sheet-b));
+  border:1px solid var(--line); border-radius:22px;
+  box-shadow:0 -12px 34px rgba(0,0,0,.5);
+}
+.grabber { width:44px; height:4px; margin:0 auto 10px; border-radius:999px; background:var(--line) }
+.sheet-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px }
+.sheet-head h2 { margin-top:3px; font-size:1.5rem; line-height:1.15; font-weight:750; letter-spacing:-.02em }
+.sheet-close { background:transparent }
+.sheet-list { display:grid; gap:8px }
+.sheet-row {
+  width:100%; min-height:64px; padding:10px 12px;
+  display:grid; grid-template-columns:42px minmax(0,1fr) 20px; align-items:center; gap:12px;
+  text-align:left; border-radius:18px; border:1px solid var(--edge); background:var(--field); color:var(--text);
+}
+.sheet-badge { width:42px; height:42px; border-radius:13px }
+.sheet-copy { min-width:0 }
+.sheet-copy strong { display:block; font-size:1.0625rem; line-height:1.25; font-weight:750; letter-spacing:-.005em }
+.sheet-help { display:block; margin-top:2px; font-size:.875rem; line-height:1.35; color:var(--muted) }
+.sheet-row > .ic { width:20px; height:20px; color:var(--blue) }
+
+/* ---------- narrow screens ---------- */
+@container (max-width:360px) {
+  .scroll { padding:16px 12px 26px }
+  .top { margin-bottom:10px }
+  .brand-row { margin-bottom:8px }
+  .card { padding:14px }
+  .fav-card { margin-top:12px }
+  .card.lib-card { padding:12px 14px }
+  .result-card { padding:14px }
+  .dish { padding:11px 12px }
+  .sheet { padding-left:14px; padding-right:14px; padding-bottom:14px; left:8px; right:8px }
+  .sheet-row { grid-template-columns:40px minmax(0,1fr) 18px; gap:10px; padding:10px }
+  .nav { padding-left:4px; padding-right:4px }
+  .dock { padding-left:8px; padding-right:8px }
+}
+
+/* ---------- stacked rows when text needs the room (narrow / large text) ---------- */
+@container (max-width:22em) {
+  .fav-row, .result-row {
+    grid-template-columns:44px minmax(0,1fr) auto;
+    grid-template-areas:"text text text" "heart . log";
+    row-gap:8px;
+  }
+  .fav-row .food-text, .result-row .food-text { grid-area:text }
+  .fav-row .heart, .result-row .heart { grid-area:heart; justify-self:start }
+  .fav-row .log, .result-row .log { grid-area:log; justify-self:end }
+}
+
+</style>
+</head>
+<body>
+<header class="page-head">
+<h1>Akko Fakko · Foods redesign</h1>
+<p>Recipe shelf — a growing recipe collection, always one tap from the fixed dock.</p>
+</header>
+<h2 class="caption">1 · Library — Foods selected, top of scroll (dark)</h2>
+<section class="screen" data-name="library" aria-label="1 · Library — Foods selected, top of scroll (dark)">
+<div class="scroll" tabindex="0" role="region" aria-label="Foods content"><header class="top"><div class="brand-row"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Akko Fakko</span></div><button type="button" class="icon-btn settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><p class="eyebrow">Your library</p><h1 class="title">Foods</h1></header><div class="search"><svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="sr-only" for="q-library">Search foods and recipes</label><input id="q-library" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false"></div><div class="seg" role="group" aria-label="Browse foods or recipes"><button type="button" class="seg-btn" aria-pressed="true">Foods<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><button type="button" class="seg-btn" aria-pressed="false">Recipes<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><section class="card fav-card" aria-labelledby="fav-h-library"><div class="card-head"><h2 id="fav-h-library">Favourites</h2><span class="note">2 saved</span></div><ul class="fav-list"><li class="fav-row"><div class="food-text"><h3>Overnight oats</h3><p class="meta">recipe · 1 of 4 portions · 200&nbsp;kcal · P20 F10 C0</p></div><button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="log" aria-label="Log Overnight oats">Log</button></li><li class="fav-row"><div class="food-text"><h3>Tine sa Fettfri Skummet Melk</h3><p class="meta">34 kcal · P3.6 F0.1 C4.7 /&nbsp;100&nbsp;g</p></div><button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button></li></ul></section><section class="card lib-card" aria-labelledby="lib-h-library"><span class="badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><div class="lib-copy"><h2 id="lib-h-library">Food library</h2><p>668 foods saved. Start typing to search.</p></div></section></div>
+<div class="dock" role="group" aria-label="Food actions"><div class="dock-cluster"><button type="button" class="dock-btn primary" aria-label="Scan a barcode" title="Scan a barcode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7"/></svg></button><button type="button" class="dock-btn" aria-label="New recipe" title="New recipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5h16a8 8 0 0 1-16 0z"/><path d="M12 3.6v5.6M9.2 6.4h5.6"/></svg></button><button type="button" class="dock-btn more" aria-label="More actions" aria-haspopup="dialog" aria-expanded="false" title="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+<nav class="nav" aria-label="Main"><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>Today</span></button><button type="button" class="nav-item" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg><span>Foods</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 14.5l2.2-3"/></svg><span>Weight</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15.5" rx="3"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M9 13l2.2 2.2 3.8-4.2"/></svg><span>Review</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9.5 3.5v17"/><path d="M12.5 8.5h3.5M12.5 12h3.5M12.5 15.5h2.2"/></svg><span>Journal</span></button></nav>
+
+</section>
+
+<h2 class="caption">2 · Recipes — 10 saved recipes, dock stays fixed (dark)</h2>
+<section class="screen" data-name="recipes" aria-label="2 · Recipes — 10 saved recipes, dock stays fixed (dark)">
+<div class="scroll" tabindex="0" role="region" aria-label="Foods content"><header class="top"><div class="brand-row"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Akko Fakko</span></div><button type="button" class="icon-btn settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><p class="eyebrow">Your library</p><h1 class="title">Foods</h1></header><div class="search"><svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="sr-only" for="q-recipes">Search foods and recipes</label><input id="q-recipes" type="search" placeholder="Search recipes" autocomplete="off" spellcheck="false"></div><div class="seg" role="group" aria-label="Browse foods or recipes"><button type="button" class="seg-btn" aria-pressed="false">Foods<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><button type="button" class="seg-btn" aria-pressed="true">Recipes<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div class="section-head"><h2>Recipes</h2><p class="count">10 recipes</p></div><ul class="recipe-list" aria-label="Recipes"><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Chicken and rice bowl</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Chicken and rice bowl to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>430 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 30</span><span><b>F</b> 19</span><span><b>C</b> 34</span></p><button type="button" class="log" aria-label="Log Chicken and rice bowl">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Pasta bolognese</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Pasta bolognese to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>560 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 29</span><span><b>F</b> 22</span><span><b>C</b> 58</span></p><button type="button" class="log" aria-label="Log Pasta bolognese">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Vegetable soup</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Vegetable soup to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>310 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 12</span><span><b>F</b> 9</span><span><b>C</b> 42</span></p><button type="button" class="log" aria-label="Log Vegetable soup">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Lentil curry</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Lentil curry to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>360 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 14</span><span><b>F</b> 14</span><span><b>C</b> 44</span></p><button type="button" class="log" aria-label="Log Lentil curry">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Tofu stir-fry</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Tofu stir-fry to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>480 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 24</span><span><b>F</b> 16</span><span><b>C</b> 56</span></p><button type="button" class="log" aria-label="Log Tofu stir-fry">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Salmon with potatoes</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Salmon with potatoes to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>520 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 33</span><span><b>F</b> 21</span><span><b>C</b> 52</span></p><button type="button" class="log" aria-label="Log Salmon with potatoes">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Beef tacos</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Beef tacos to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>545 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 32</span><span><b>F</b> 18</span><span><b>C</b> 62</span></p><button type="button" class="log" aria-label="Log Beef tacos">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Greek yoghurt and berries</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Greek yoghurt and berries to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>470 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 38</span><span><b>F</b> 20</span><span><b>C</b> 36</span></p><button type="button" class="log" aria-label="Log Greek yoghurt and berries">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Turkey wrap</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Turkey wrap to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>510 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 36</span><span><b>F</b> 17</span><span><b>C</b> 50</span></p><button type="button" class="log" aria-label="Log Turkey wrap">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Egg and avocado toast</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Egg and avocado toast to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>440 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 30</span><span><b>F</b> 24</span><span><b>C</b> 28</span></p><button type="button" class="log" aria-label="Log Egg and avocado toast">Log</button></div></li></ul></div>
+<div class="dock" role="group" aria-label="Food actions"><div class="dock-cluster"><button type="button" class="dock-btn primary" aria-label="Scan a barcode" title="Scan a barcode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7"/></svg></button><button type="button" class="dock-btn" aria-label="New recipe" title="New recipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5h16a8 8 0 0 1-16 0z"/><path d="M12 3.6v5.6M9.2 6.4h5.6"/></svg></button><button type="button" class="dock-btn more" aria-label="More actions" aria-haspopup="dialog" aria-expanded="false" title="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+<nav class="nav" aria-label="Main"><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>Today</span></button><button type="button" class="nav-item" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg><span>Foods</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 14.5l2.2-3"/></svg><span>Weight</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15.5" rx="3"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M9 13l2.2 2.2 3.8-4.2"/></svg><span>Review</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9.5 3.5v17"/><path d="M12.5 8.5h3.5M12.5 12h3.5M12.5 15.5h2.2"/></svg><span>Journal</span></button></nav>
+
+</section>
+
+<h2 class="caption">3 · Search — “skummet”, 1 of 669 foods match (dark)</h2>
+<section class="screen" data-name="search" aria-label="3 · Search — “skummet”, 1 of 669 foods match (dark)">
+<div class="scroll" tabindex="0" role="region" aria-label="Foods content"><header class="top"><div class="brand-row"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Akko Fakko</span></div><button type="button" class="icon-btn settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><p class="eyebrow">Your library</p><h1 class="title">Foods</h1></header><div class="search has-clear"><svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="sr-only" for="q-search">Search foods and recipes</label><input id="q-search" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false" value="skummet"><button type="button" class="clear" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="seg" role="group" aria-label="Browse foods or recipes"><button type="button" class="seg-btn" aria-pressed="true">Foods<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><button type="button" class="seg-btn" aria-pressed="false">Recipes<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div class="section-head"><h2>Food library</h2><p class="count" role="status">1 of 669 foods match</p></div><section class="card result-card" aria-label="Food search result"><div class="result-row"><div class="food-text"><h3>Tine sa Fettfri Skummet Melk</h3><p class="meta">34 kcal · P3.6 F0.1 C4.7 /&nbsp;100&nbsp;g</p></div><button type="button" class="heart" aria-pressed="false" aria-label="Add Tine sa Fettfri Skummet Melk to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button></div></section></div>
+<div class="dock" role="group" aria-label="Food actions"><div class="dock-cluster"><button type="button" class="dock-btn primary" aria-label="Scan a barcode" title="Scan a barcode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7"/></svg></button><button type="button" class="dock-btn" aria-label="New recipe" title="New recipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5h16a8 8 0 0 1-16 0z"/><path d="M12 3.6v5.6M9.2 6.4h5.6"/></svg></button><button type="button" class="dock-btn more" aria-label="More actions" aria-haspopup="dialog" aria-expanded="false" title="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+<nav class="nav" aria-label="Main"><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>Today</span></button><button type="button" class="nav-item" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg><span>Foods</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 14.5l2.2-3"/></svg><span>Weight</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15.5" rx="3"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M9 13l2.2 2.2 3.8-4.2"/></svg><span>Review</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9.5 3.5v17"/><path d="M12.5 8.5h3.5M12.5 12h3.5M12.5 15.5h2.2"/></svg><span>Journal</span></button></nav>
+
+</section>
+
+<h2 class="caption">4 · Recipes — light theme</h2>
+<section class="screen light" data-name="light" aria-label="4 · Recipes — light theme">
+<div class="scroll" tabindex="0" role="region" aria-label="Foods content"><header class="top"><div class="brand-row"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Akko Fakko</span></div><button type="button" class="icon-btn settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><p class="eyebrow">Your library</p><h1 class="title">Foods</h1></header><div class="search"><svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="sr-only" for="q-light">Search foods and recipes</label><input id="q-light" type="search" placeholder="Search recipes" autocomplete="off" spellcheck="false"></div><div class="seg" role="group" aria-label="Browse foods or recipes"><button type="button" class="seg-btn" aria-pressed="false">Foods<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><button type="button" class="seg-btn" aria-pressed="true">Recipes<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><div class="section-head"><h2>Recipes</h2><p class="count">10 recipes</p></div><ul class="recipe-list" aria-label="Recipes"><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Chicken and rice bowl</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Chicken and rice bowl to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>430 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 30</span><span><b>F</b> 19</span><span><b>C</b> 34</span></p><button type="button" class="log" aria-label="Log Chicken and rice bowl">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Pasta bolognese</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Pasta bolognese to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>560 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 29</span><span><b>F</b> 22</span><span><b>C</b> 58</span></p><button type="button" class="log" aria-label="Log Pasta bolognese">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Vegetable soup</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Vegetable soup to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>310 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 12</span><span><b>F</b> 9</span><span><b>C</b> 42</span></p><button type="button" class="log" aria-label="Log Vegetable soup">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Lentil curry</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Lentil curry to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>360 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 14</span><span><b>F</b> 14</span><span><b>C</b> 44</span></p><button type="button" class="log" aria-label="Log Lentil curry">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Tofu stir-fry</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Tofu stir-fry to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>480 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 24</span><span><b>F</b> 16</span><span><b>C</b> 56</span></p><button type="button" class="log" aria-label="Log Tofu stir-fry">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Salmon with potatoes</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Salmon with potatoes to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>520 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 33</span><span><b>F</b> 21</span><span><b>C</b> 52</span></p><button type="button" class="log" aria-label="Log Salmon with potatoes">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Beef tacos</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Beef tacos to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>545 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 32</span><span><b>F</b> 18</span><span><b>C</b> 62</span></p><button type="button" class="log" aria-label="Log Beef tacos">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Greek yoghurt and berries</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Greek yoghurt and berries to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>470 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 38</span><span><b>F</b> 20</span><span><b>C</b> 36</span></p><button type="button" class="log" aria-label="Log Greek yoghurt and berries">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Turkey wrap</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Turkey wrap to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>510 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 36</span><span><b>F</b> 17</span><span><b>C</b> 50</span></p><button type="button" class="log" aria-label="Log Turkey wrap">Log</button></div></li><li class="dish"><div class="dish-top"><span class="badge dish-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg></span><h3>Egg and avocado toast</h3><button type="button" class="heart" aria-pressed="false" aria-label="Add Egg and avocado toast to favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><p class="dish-meta"><span class="chip">2 portions</span><span>440 kcal per portion</span></p><div class="dish-foot"><p class="macros"><span><b>P</b> 30</span><span><b>F</b> 24</span><span><b>C</b> 28</span></p><button type="button" class="log" aria-label="Log Egg and avocado toast">Log</button></div></li></ul></div>
+<div class="dock" role="group" aria-label="Food actions"><div class="dock-cluster"><button type="button" class="dock-btn primary" aria-label="Scan a barcode" title="Scan a barcode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7"/></svg></button><button type="button" class="dock-btn" aria-label="New recipe" title="New recipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5h16a8 8 0 0 1-16 0z"/><path d="M12 3.6v5.6M9.2 6.4h5.6"/></svg></button><button type="button" class="dock-btn more" aria-label="More actions" aria-haspopup="dialog" aria-expanded="false" title="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+<nav class="nav" aria-label="Main"><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>Today</span></button><button type="button" class="nav-item" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg><span>Foods</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 14.5l2.2-3"/></svg><span>Weight</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15.5" rx="3"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M9 13l2.2 2.2 3.8-4.2"/></svg><span>Review</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9.5 3.5v17"/><path d="M12.5 8.5h3.5M12.5 12h3.5M12.5 15.5h2.2"/></svg><span>Journal</span></button></nav>
+
+</section>
+
+<h2 class="caption">5 · More — bottom sheet of secondary actions over Foods (dark)</h2>
+<section class="screen" data-name="more" aria-label="5 · More — bottom sheet of secondary actions over Foods (dark)">
+<div class="scroll" tabindex="0" role="region" aria-label="Foods content"><header class="top"><div class="brand-row"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Akko Fakko</span></div><button type="button" class="icon-btn settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><p class="eyebrow">Your library</p><h1 class="title">Foods</h1></header><div class="search"><svg class="ic search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><label class="sr-only" for="q-more">Search foods and recipes</label><input id="q-more" type="search" placeholder="Search foods" autocomplete="off" spellcheck="false"></div><div class="seg" role="group" aria-label="Browse foods or recipes"><button type="button" class="seg-btn" aria-pressed="true">Foods<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><button type="button" class="seg-btn" aria-pressed="false">Recipes<svg class="ic check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div><section class="card fav-card" aria-labelledby="fav-h-more"><div class="card-head"><h2 id="fav-h-more">Favourites</h2><span class="note">2 saved</span></div><ul class="fav-list"><li class="fav-row"><div class="food-text"><h3>Overnight oats</h3><p class="meta">recipe · 1 of 4 portions · 200&nbsp;kcal · P20 F10 C0</p></div><button type="button" class="heart" aria-pressed="true" aria-label="Remove Overnight oats from favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="log" aria-label="Log Overnight oats">Log</button></li><li class="fav-row"><div class="food-text"><h3>Tine sa Fettfri Skummet Melk</h3><p class="meta">34 kcal · P3.6 F0.1 C4.7 /&nbsp;100&nbsp;g</p></div><button type="button" class="heart" aria-pressed="true" aria-label="Remove Tine sa Fettfri Skummet Melk from favourites"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="log" aria-label="Log Tine sa Fettfri Skummet Melk">Log</button></li></ul></section><section class="card lib-card" aria-labelledby="lib-h-more"><span class="badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><div class="lib-copy"><h2 id="lib-h-more">Food library</h2><p>668 foods saved. Start typing to search.</p></div></section></div>
+<div class="dock" role="group" aria-label="Food actions"><div class="dock-cluster"><button type="button" class="dock-btn primary" aria-label="Scan a barcode" title="Scan a barcode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7"/></svg></button><button type="button" class="dock-btn" aria-label="New recipe" title="New recipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13.5h16a8 8 0 0 1-16 0z"/><path d="M12 3.6v5.6M9.2 6.4h5.6"/></svg></button><button type="button" class="dock-btn more" aria-label="More actions" aria-haspopup="dialog" aria-expanded="true" title="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
+<nav class="nav" aria-label="Main"><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg><span>Today</span></button><button type="button" class="nav-item" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M9 8.2c0-1.2 1.1-1.2 1.1-2.4M13.9 8.2c0-1.2 1.1-1.2 1.1-2.4"/></svg><span>Foods</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 14.5a4 4 0 0 1 8 0"/><path d="M12 14.5l2.2-3"/></svg><span>Weight</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15.5" rx="3"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M9 13l2.2 2.2 3.8-4.2"/></svg><span>Review</span></button><button type="button" class="nav-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9.5 3.5v17"/><path d="M12.5 8.5h3.5M12.5 12h3.5M12.5 15.5h2.2"/></svg><span>Journal</span></button></nav>
+<div class="scrim" aria-hidden="true"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="more-title"><div class="grabber" aria-hidden="true"></div><div class="sheet-head"><div><p class="eyebrow">Foods</p><h2 id="more-title">More actions</h2></div><button type="button" class="icon-btn sheet-close" aria-label="Close more actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-list"><button type="button" class="sheet-row" aria-label="Look up a food by name" aria-describedby="more-help-1"><span class="badge sheet-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span class="sheet-copy"><strong>Look up a food by name</strong><span class="sheet-help" id="more-help-1">Search the food library</span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="sheet-row" aria-label="New food from a photo" aria-describedby="more-help-2"><span class="badge sheet-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5h2.8L8.2 6h7.6l1.4 2.5H20a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3.4"/></svg></span><span class="sheet-copy"><strong>New food from a photo</strong><span class="sheet-help" id="more-help-2">Add a food by taking a photo</span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="sheet-row" aria-label="New food per 100 g" aria-describedby="more-help-3"><span class="badge sheet-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8 8.5h8"/><circle cx="12" cy="14" r="2.7"/><path d="M12 12.4v1.6"/></svg></span><span class="sheet-copy"><strong>New food per 100 g</strong><span class="sheet-help" id="more-help-3">Enter nutrition per 100 g</span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+</section>
+
+</body>
+</html>

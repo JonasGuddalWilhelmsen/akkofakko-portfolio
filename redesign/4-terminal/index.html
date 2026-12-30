@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akko Fakko — Terminal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#262b33;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#EDF2FF;padding:40px 0 60px}
+.caption{width:390px;margin:0 auto 12px;font:600 16px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#cfd6e4;letter-spacing:.08em;text-transform:uppercase}
+.caption b{color:#F2CE45}
+.screen{width:390px;height:844px;margin:0 auto 40px;background:#121A2E;color:#EDF2FF;display:flex;flex-direction:column;overflow:hidden;position:relative;flex:none}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.strip{height:36px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#16204A;border-bottom:2px solid #5B86F5;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px}
+.strip .logo{font-weight:700;letter-spacing:.06em}.strip .logo i{color:#F2CE45;font-style:normal}
+.strip .sp{flex:1}.strip .mint{color:#9AD7CB}.strip .ylw{color:#F2CE45}
+.inner{flex:1;padding:5px 12px 0;display:flex;flex-direction:column;gap:5px;min-height:0}
+h1{font-size:22px;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:17px;line-height:1.25}
+.sub{color:#A8C8FF;font-size:16px;line-height:1.35}
+.eyebrow{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#A8C8FF}
+.card{background:#16204A;border:1px solid #33406B;border-radius:6px;padding:10px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;border-radius:6px;padding:10px 14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.y{background:#F2CE45;color:#0F1312;border:2px solid #F2CE45}
+.btn.o{background:transparent;color:#A8C8FF;border:2px solid #5B86F5}
+.btn.g{background:#1B2748;color:#EDF2FF;border:2px solid #33406B}
+.btn.mint{color:#9AD7CB}
+.smallbtn{min-height:44px;padding:8px 12px;font-size:15px}
+.hair{height:1px;background:#33406B;flex:none}
+.datebar{display:flex;align-items:center;gap:8px}
+.datebar .arrow{width:44px;height:44px;flex:none;background:transparent;border:2px solid #5B86F5;border-radius:6px;color:#A8C8FF;font-size:20px;font-weight:700}
+.datebar .today{min-height:44px;padding:8px 12px;background:#1B2748;border:2px solid #5B86F5;border-radius:6px;color:#A8C8FF;font-weight:700;font-size:15px}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 12px}
+.hero .big{font-size:30px;line-height:.95;font-weight:800;letter-spacing:-.02em;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.hero .left{font-size:22px;font-weight:700;color:#A8C8FF;padding-bottom:8px}
+.hero .of{grid-column:1/-1;font-size:17px;color:#A8C8FF}
+.macro{padding:6px 10px}
+.macro .top{display:flex;align-items:baseline;gap:8px}
+.macro .name{font-weight:700;font-size:16px}.macro .val{font-size:17px}.macro .pct{margin-left:auto;color:#A8C8FF;font-size:14px;white-space:nowrap}
+.track{height:8px;background:#0E1424;border:1px solid #33406B;border-radius:3px;margin-top:4px;overflow:hidden}
+.fill{height:100%;background:#4169E1}
+.fill.y{background:#F2CE45}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .wide{grid-column:1/-1}
+.trow{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #33406B}
+.trow:last-child{border-bottom:0}
+.trow .time{font-size:16px;font-weight:700}.trow .food{font-size:16px;font-weight:700;line-height:1.25}.trow .meta{font-size:14px;color:#A8C8FF;margin-top:2px}
+.edit{min-height:44px;padding:6px 12px;background:transparent;border:2px solid #5B86F5;border-radius:6px;color:#A8C8FF;font-weight:700;font-size:15px}
+.week{display:grid;grid-template-columns:36px repeat(7,1fr);font-size:14px}
+.week>div{padding:2px 2px;line-height:1.15;text-align:center;border-bottom:1px solid #33406B;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.week .lab{text-align:left;color:#A8C8FF;padding-left:0}
+.week .hd{font-weight:700;color:#A8C8FF}
+.week .todayc{background:#1B2748;box-shadow:inset 0 0 0 2px #F2CE45}
+.week .todayc.hd{color:#F2CE45}
+.legend{display:flex;gap:14px;font-size:14px;color:#A8C8FF;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.search{height:48px;background:#0E1424;border:2px solid #5B86F5;border-radius:6px;color:#EDF2FF;padding:0 14px;font-size:16px;display:flex;align-items:center;gap:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs .on{background:#4169E1;color:#fff;border:2px solid #4169E1}
+.tabs .off{background:transparent;color:#A8C8FF;border:2px solid #5B86F5}
+.heart{width:44px;height:44px;flex:none;background:transparent;border:2px solid #5B86F5;border-radius:6px;color:#F2CE45;font-size:20px}
+.logbtn{min-height:44px;padding:8px 16px;background:transparent;border:2px solid #5B86F5;border-radius:6px;color:#A8C8FF;font-weight:700;font-size:16px}
+.frow{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #33406B}
+.frow:last-child{border-bottom:0}
+.frow .nm{font-size:16px;font-weight:700;line-height:1.3}.frow .mt{font-size:14px;color:#A8C8FF;margin-top:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;flex-wrap:wrap;border-bottom:1px solid #33406B;font-size:16px}
+.kv:last-child{border-bottom:0}.kv .v{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:#A8C8FF;text-align:right}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg span{border:2px solid #5B86F5;border-radius:6px;padding:10px 8px;text-align:center;font-size:15px;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:center;color:#A8C8FF}
+.seg span.on{background:#4169E1;color:#fff;border-color:#4169E1}
+.note{background:#1B2748;border:1px solid #33406B;border-left:4px solid #F2CE45;border-radius:6px;padding:12px;font-size:16px;line-height:1.45}
+.dim{position:absolute;inset:0;background:#0B1020;opacity:.92;padding:14px}
+.dim .ghost{color:#5B6B9A;font-family:ui-monospace,Menlo,monospace;font-size:15px;line-height:2.2}
+.sheet{position:relative;z-index:2;margin-top:auto;background:#16204A;border:2px solid #5B86F5;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.key{height:56px;background:#1B2748;border:2px solid #5B86F5;border-radius:6px;color:#EDF2FF;font-size:20px;font-weight:700;font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.key.y{background:#F2CE45;color:#0F1312;border-color:#F2CE45;font-size:17px}
+.key.cancel{font-size:16px}
+.readout{background:#0E1424;border:2px solid #F2CE45;border-radius:6px;padding:12px;text-align:right}
+.readout .n{font-size:44px;font-weight:800;font-family:ui-monospace,Menlo,monospace;line-height:1}
+.readout .u{color:#A8C8FF;font-size:16px}
+.fold{display:flex;gap:10px;align-items:center;background:#0E1424;border:1px dashed #5B86F5;border-radius:6px;padding:10px 12px}
+table.pt{width:100%;border-collapse:collapse;font-size:16px}
+table.pt td{padding:9px 2px;border-bottom:1px solid #33406B}
+table.pt td:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:#A8C8FF}
+.bars{display:flex;align-items:flex-end;gap:6px;height:44px}
+.bars i{flex:1;background:#4169E1;border-radius:2px 2px 0 0}
+.bars i:last-child{background:#F2CE45}
+.tag{font-size:14px;font-weight:700;color:#9AD7CB;border:1px solid #33406B;border-radius:4px;padding:4px 8px}
+</style></head>
+<body>
+<div class="caption"><b>01</b> &nbsp;Today — the whole day, one screen</div>
+<section class="screen" data-name="today">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">TUE 29 DEC</span><span class="ylw mono">1 460 / 2 700</span></div>
+ <div class="inner">
+  <div class="datebar"><button class="arrow" aria-label="Previous day">‹</button><div class="sp"><h2 class="mono" style="font-size:16px;white-space:nowrap">Tuesday 29 Dec 2026</h2></div><button class="today">Today</button></div>
+  <div class="card" style="padding:6px 10px"><div class="eyebrow">Calories left</div><div class="hero"><div class="big">1 240</div><div class="left">left</div><div class="of">1 460 of 2 700 kcal &nbsp;·&nbsp; 54% of target</div></div></div>
+  <div>
+   <div class="card" style="padding:4px 10px"><div class="macro"><div class="top"><span class="name">Protein</span><span class="val num">96 / 150 g</span><span class="pct num">64% · 54 g left</span></div><div class="track"><div class="fill" style="width:64%"></div></div></div>
+   <div class="macro" style="border-top:1px solid #33406B;margin-top:2px"><div class="top"><span class="name">Fat</span><span class="val num">44 / 75 g</span><span class="pct num">59% · 31 g left</span></div><div class="track"><div class="fill" style="width:59%"></div></div></div>
+   <div class="macro" style="border-top:1px solid #33406B;margin-top:2px"><div class="top"><span class="name">Carbs</span><span class="val num">148 / 356 g</span><span class="pct num">42% · 208 g left</span></div><div class="track"><div class="fill" style="width:42%"></div></div></div>
+  </div>
+  <div class="actions"><button class="btn y">Log food</button><button class="btn o">Scan barcode</button><button class="btn o">AI</button><button class="btn o">Quick kcal</button></div>
+  <div class="card" style="padding:6px 10px"><div class="eyebrow" style="padding:2px 0 4px">Timeline</div>
+   <div class="trow"><span class="time num">07:20</span><div><div class="food">Skyr with berries</div><div class="meta num">250 g · 168k 22p 2f 16c</div></div><button class="edit">Edit</button></div>
+   <div class="trow"><span class="time num">12:10</span><div><div class="food">Chicken salad</div><div class="meta num">380 g · 430k 38p 21f 19c</div></div><button class="edit">Edit</button></div>
+   <div class="trow"><span class="time num">15:05</span><div><div class="food">Protein shake</div><div class="meta num">400 g · 210k 30p 3f 12c</div></div><button class="edit">Edit</button></div>
+   <div class="trow"><span class="time num">19:40</span><div><div class="food">Overnight oats</div><div class="meta num">420 g · 652k 44p 18f 101c</div></div><button class="edit">Edit</button></div>
+  </div>
+  <div class="card" style="padding:6px 10px 3px"><div class="eyebrow">Week at a glance</div>
+   <div class="week" style="margin-top:8px">
+    <div></div><div class="hd">Mon</div><div class="hd">Tue</div><div class="hd">Wed</div><div class="hd">Thu</div><div class="hd">Fri</div><div class="hd">Sat</div><div class="hd">Sun</div>
+    <div class="lab">kcal</div><div class="num">2610</div><div class="num">2580</div><div class="num">2702</div><div class="num">2640</div><div class="num">2730</div><div class="num">2915</div><div class="num todayc">1460</div>
+    <div class="lab">Prot.</div><div class="num">148</div><div class="num">151</div><div class="num">155</div><div class="num">152</div><div class="num">149</div><div class="num">141</div><div class="num todayc">96</div>
+    <div class="lab">Fat</div><div class="num">68</div><div class="num">71</div><div class="num">72</div><div class="num">69</div><div class="num">70</div><div class="num">78</div><div class="num todayc">44</div>
+    <div class="lab">Carbs</div><div class="num">320</div><div class="num">318</div><div class="num">330</div><div class="num">322</div><div class="num">324</div><div class="num">345</div><div class="num todayc">148</div>
+   </div>
+   <p class="sub" style="margin:1px 0 0;font-size:14px;line-height:1.1">5 of 7 days tracked · daily averages</p>
+  </div>
+ </div>
+</section>
+
+<div class="caption"><b>02</b> &nbsp;Foods</div>
+<section class="screen" data-name="foods">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">FOODS</span><span class="ylw mono">669</span></div>
+ <div class="inner">
+  <h1>Foods</h1>
+  <div class="card"><div class="eyebrow">Favourites</div>
+   <div class="frow"><button class="heart">♥</button><div><div class="nm">Tine sa Fettfri Skummet Melk</div><div class="mt num">34 kcal · P3.6 F0.1 C4.7 / 100 g</div></div><button class="logbtn">Log</button></div>
+   <div class="frow"><button class="heart">♥</button><div><div class="nm">Overnight oats</div><div class="mt num">Recipe · 1 of 4 portions · 200 kcal</div></div><button class="logbtn">Log</button></div>
+  </div>
+  <div class="card"><div class="eyebrow">Food library</div>
+   <div class="search" style="margin-top:10px"><span>⌕</span><span>skummet</span></div>
+   <div class="tabs" style="margin-top:10px"><button class="btn on smallbtn">Foods</button><button class="btn off smallbtn">Recipes</button></div>
+   <div class="frow"><button class="heart">♥</button><div><div class="nm">Tine sa Fettfri Skummet Melk</div><div class="mt num">34 kcal · P3.6 F0.1 C4.7 / 100 g</div></div><button class="logbtn">Log</button></div>
+   <p class="sub num">1 of 669 foods match</p>
+  </div>
+  <div class="card"><div class="eyebrow">Add more</div>
+   <button class="btn y wide" style="width:100%;margin-top:10px">Scan a barcode</button>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn o" style="font-size:15px">Look up a food by name</button><button class="btn o">+ New recipe</button><button class="btn o" style="font-size:15px">New food from a photo</button><button class="btn o" style="font-size:15px">New food per 100 g</button></div>
+  </div>
+ </div>
+</section>
+
+<div class="caption"><b>03</b> &nbsp;Weight</div>
+<section class="screen" data-name="weight">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">WEIGHT</span><span class="ylw mono">78.4 kg</span></div>
+ <div class="inner">
+  <h1>Weight</h1><p class="sub num">13 July 2024 — 29 December 2026</p>
+  <div class="card">
+   <svg viewBox="0 0 330 120" width="100%" height="180" role="img" aria-label="Weight chart, sand readings and blue trend line">
+    <g stroke="#33406B"><line x1="0" y1="30" x2="330" y2="30"/><line x1="0" y1="60" x2="330" y2="60"/><line x1="0" y1="90" x2="330" y2="90"/></g>
+    <polyline points="5,85 45,70 85,78 125,60 165,68 205,52 245,58 285,45 325,42" fill="none" stroke="#e0bd8a" stroke-width="2"/>
+    <polyline points="5,80 85,72 165,64 245,52 325,44" fill="none" stroke="#4169E1" stroke-width="4"/>
+    <circle cx="325" cy="42" r="6" fill="#F2CE45" stroke="#0F1312" stroke-width="2"/>
+   </svg>
+   <div class="legend"><span><i class="dot" style="background:#e0bd8a"></i>Every reading</span><span><i class="dot" style="background:#4169E1"></i>Trend</span><span><i class="dot" style="background:#F2CE45"></i>Latest</span></div>
+   <p class="sub">Tap the chart to open it full screen.</p>
+  </div>
+  <div class="card">
+   <div class="kv"><span>Latest reading</span><span class="v">78.4 kg · 29 December</span></div>
+   <div class="kv"><span>Trend</span><span class="v">78.9 kg</span></div>
+   <div class="kv"><span>7-day change</span><span class="v">−0.3 kg</span></div>
+   <div class="kv"><span>This week average</span><span class="v">78.6 kg</span></div>
+   <div class="kv"><span>This month average</span><span class="v">79.2 kg</span></div>
+  </div>
+  <button class="btn y" style="margin-top:auto">Log weight</button>
+ </div>
+</section>
+
+<div class="caption"><b>04</b> &nbsp;Review</div>
+<section class="screen" data-name="review">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">REVIEW</span><span class="ylw mono">8 / 10</span></div>
+ <div class="inner">
+  <h1>Review</h1>
+  <div class="card"><div class="row"><div><div class="eyebrow">Week</div><h2 class="mono">22–28 December 2026</h2></div><span class="sp"></span><span class="tag">7 of 7 days tracked</span></div>
+   <div style="display:flex;align-items:baseline;gap:12px;margin-top:12px"><span class="num" style="font-size:48px;font-weight:800">8</span><span style="font-size:20px;color:#A8C8FF">/ 10</span><span class="sp"></span><span class="num" style="color:#F2CE45;font-weight:700">SCORE</span></div>
+   <h2 style="margin-top:8px">“A steady week, protein carried it”</h2>
+   <p style="font-size:16px;line-height:1.5;margin-top:8px">You averaged 2640 kcal against a 2 700 target and hit protein every day. Fat ran a little high on the weekend, which is worth watching, not worrying about.</p>
+  </div>
+  <div class="card"><div class="eyebrow">Averages</div>
+   <div class="kv"><span>Energy</span><span class="v">2640 kcal · target 2 700</span></div>
+   <div class="kv"><span>Protein</span><span class="v">152 g · target 150</span></div>
+   <div class="kv"><span>Fat</span><span class="v">71 g · target 75</span></div>
+   <div class="kv"><span>Carbs</span><span class="v">322 g · target 356</span></div>
+   <div class="kv"><span>Fibre</span><span class="v">31 g</span></div>
+   <div class="kv"><span>Weight trend</span><span class="v">−0.4 kg</span></div>
+  </div>
+  <div class="card"><p style="font-size:16px"><b class="num">22 of 22</b> nutrients have data this week.</p></div>
+  <button class="btn y">Analyse this week</button>
+  <button class="btn o">Read it aloud</button>
+ </div>
+</section>
+
+<div class="caption"><b>05</b> &nbsp;Journal</div>
+<section class="screen" data-name="journal">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">JOURNAL</span><span class="ylw mono">29 DEC</span></div>
+ <div class="inner">
+  <h1>Journal</h1><p class="sub mono">Tuesday 29 December 2026</p>
+  <div class="card"><div class="eyebrow">Note for the day</div><p style="font-size:17px;line-height:1.55;margin-top:10px">“Slept badly, hungry all afternoon. The stew portion was bigger than I logged — check the grams next time.”</p></div>
+  <div class="card"><div class="eyebrow">Supplements · master note</div>
+   <div class="kv"><span>Creatine</span><span class="v">5 g</span></div>
+   <div class="kv"><span>Vitamin D3</span><span class="v">20 µg</span></div>
+   <div class="kv"><span>Omega-3</span><span class="v">2 g</span></div>
+   <p class="sub" style="margin-top:10px">Changed 12 December: added Vitamin D3</p>
+   <button class="btn o" style="width:100%;margin-top:12px">Edit the note</button>
+  </div>
+  <div class="card"><div class="eyebrow">Day mark</div><p style="font-size:17px;margin-top:10px">Not tracked for unforeseen circumstances</p><button class="btn o" style="width:100%;margin-top:12px">Mark today</button></div>
+ </div>
+</section>
+
+<div class="caption"><b>06</b> &nbsp;Settings</div>
+<section class="screen" data-name="settings">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">SETTINGS</span></div>
+ <div class="inner" style="gap:10px">
+  <h1>Settings</h1>
+  <div class="card"><div class="eyebrow">Targets</div><p class="num" style="font-size:16px;margin-top:8px">2 700 kcal · 150 g protein · 75 g fat · 356 g carbs</p><div class="seg" style="margin-top:10px"><span class="on">Follow the program</span><span>Set by hand</span></div></div>
+  <div class="card"><div class="eyebrow">Goal</div><p style="font-size:16px;margin-top:8px">Maintain · <span class="num">0.25 kg / week</span></p></div>
+  <div class="card"><div class="eyebrow">AI</div><div class="kv"><span>OpenRouter key</span><span class="v">Set</span></div><div class="kv"><span>Model</span><span class="v">google/gemini-3.1-flash-lite</span></div><div class="kv"><span>Voice</span><span class="v">Leda · 1.5×</span></div></div>
+  <div class="card"><div class="eyebrow">Look</div><p class="sub" style="margin-top:8px">Theme: <b style="color:#EDF2FF">Dark</b> / Light / High contrast</p><p class="sub" style="margin-top:6px">Text size: Normal / Large / Largest · Motion: on</p></div>
+  <div class="card"><div class="eyebrow">Input</div><div class="seg" style="margin-top:10px"><span class="on">Keypad</span><span>System keyboard</span></div></div>
+  <div class="card"><div class="eyebrow">Export</div><button class="btn o" style="width:100%;margin-top:10px">Write a JSON backup</button><p class="num" style="font-size:16px;margin-top:10px">Bodyweight file: bodyweight.md</p></div>
+ </div>
+</section>
+
+<div class="caption"><b>07</b> &nbsp;Log food — sheet over Today</div>
+<section class="screen" data-name="log-food">
+ <div class="dim"><p class="ghost">AKKO FAKKO &nbsp; 1 240 left<br>Protein · Fat · Carbs<br>Timeline</p></div>
+ <div class="inner" style="padding:14px 14px 0;justify-content:flex-end">
+  <div class="sheet">
+   <div class="row"><h2>Log food</h2><span class="sp"></span><button class="edit">Close</button></div>
+   <div class="search"><span>⌕</span><span style="color:#A8C8FF">Search foods…</span></div>
+   <div class="frow" style="border:0"><button class="heart">♥</button><div><div class="nm">Tine sa Fettfri Skummet Melk</div><div class="mt num">34 kcal · P3.6 F0.1 C4.7 / 100 g</div></div><button class="logbtn">Log</button></div>
+   <div class="frow" style="border:0"><button class="heart">♥</button><div><div class="nm">Overnight oats</div><div class="mt num">Recipe · 1 of 4 portions · 200 kcal</div></div><button class="logbtn">Log</button></div>
+   <p class="sub num">2 foods</p>
+  </div>
+ </div>
+</section>
+
+<div class="caption"><b>08</b> &nbsp;Numpad — grams keypad</div>
+<section class="screen" data-name="numpad">
+ <div class="dim"><p class="ghost">AKKO FAKKO &nbsp; 1 240 left<br>Timeline</p></div>
+ <div class="inner" style="padding:14px 14px 0;justify-content:flex-end">
+  <div class="sheet">
+   <div class="row"><h2>Tine sa Fettfri Skummet Melk</h2><span class="sp"></span><button class="heart" aria-label="Favourite">♥</button></div>
+   <div class="readout"><div class="n num">100</div><div class="u">grams</div></div>
+   <p class="sub num" style="text-align:center">34 kcal · 4p 0f 5c</p>
+   <div class="keys">
+    <button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key">+50</button>
+    <button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key">+100</button>
+    <button class="key">7</button><button class="key">8</button><button class="key">9</button><button class="key">⌫</button>
+    <button class="key">.</button><button class="key">0</button><button class="key cancel">Cancel</button><button class="key y">Log</button>
+   </div>
+   <div class="fold"><span class="eyebrow" style="color:#9AD7CB">Folded</span><span class="sp"></span><button class="btn o smallbtn" style="min-height:44px">100 grams</button><button class="btn y smallbtn" style="min-height:44px">Log</button></div>
+  </div>
+ </div>
+</section>
+
+<div class="caption"><b>09</b> &nbsp;Product sheet — barcode result</div>
+<section class="screen" data-name="product-sheet">
+ <div class="strip"><span class="logo">AKKO <i>FAKKO</i></span><span class="sp"></span><span class="mint">PRODUCT</span><span class="ylw">FOUND</span></div>
+ <div class="inner">
+  <h1>Product found</h1>
+  <div class="card"><div class="eyebrow">Product name</div><p style="font-size:17px;font-weight:700;margin-top:6px">Tine sa Fettfri Skummet Melk</p><p class="sub num" style="margin-top:4px">1000 ml · Barcode 7038010002151</p></div>
+  <div class="card"><div class="eyebrow">Per 100 g</div>
+   <table class="pt" style="margin-top:6px">
+    <tr><td>Energy</td><td>34 kcal</td></tr><tr><td>Protein</td><td>3.6 g</td></tr><tr><td>Fat</td><td>0.1 g</td></tr><tr><td>Carbs</td><td>4.7 g</td></tr><tr><td>Sugars</td><td>4.7 g</td></tr><tr><td>Saturated fat</td><td>0.1 g</td></tr><tr><td>Sodium</td><td>39 mg</td></tr><tr><td>Calcium</td><td>120 mg</td></tr><tr><td>Vitamin B12</td><td>0.44 µg</td></tr>
+   </table>
+  </div>
+  <p class="sub num">From your saved foods · barcode 7038010002151 · per 100 g</p>
+  <button class="btn y">Log it</button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn o">Close</button><button class="btn o">Cancel</button></div>
+ </div>
+</section>
+</body></html>

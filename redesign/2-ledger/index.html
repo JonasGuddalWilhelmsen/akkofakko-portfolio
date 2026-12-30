@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akko Fakko — Ledger Redesign</title>
+<style>
+  :root {
+    --font-serif: Georgia, "Caladea", "Liberation Serif", "Times New Roman", serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Backdrop for browser presentation */
+    --stage: #d9d3c7;
+    --stage-ink: #22262e;
+
+    /* Light Paper Ledger (Default) */
+    --paper: #f2ede2;
+    --paper-alt: #e8e1d1;
+    --card: #f8f4ec;
+    --ink: #161920;
+    --ink-2: #384050;
+    --rule: #73767d;
+    --rule-hair: #a7a093;
+    --royal: #1e3fa3;
+    --royal-border: #4169e1;
+    --navy: #16204a;
+    --blue-wash: #dce7fb;
+    --yellow: #f2ce45;
+    --yellow-ink: #161920;
+    --mint: #9ad7cb;
+    --mint-ink: #161920;
+    --sand-line: #8c6730;
+    --sand-dot: #735322;
+    --scrim: rgba(22, 25, 32, 0.56);
+    --focus: #1e3fa3;
+    --nav-bg: #ebe5d8;
+    --btn-shadow: 0 2px 0 #16204a;
+  }
+
+  /* Dark Ledger Theme Variant */
+  .theme-dark {
+    --paper: #101318;
+    --paper-alt: #161c25;
+    --card: #181f2a;
+    --ink: #f2ede2;
+    --ink-2: #c2cde0;
+    --rule: #657899;
+    --rule-hair: #3a4659;
+    --royal: #a8c8ff;
+    --royal-border: #4169e1;
+    --navy: #16204a;
+    --blue-wash: #1b2847;
+    --yellow: #f2ce45;
+    --yellow-ink: #101318;
+    --mint: #9ad7cb;
+    --mint-ink: #101318;
+    --sand-line: #e0bd8a;
+    --sand-dot: #e0bd8a;
+    --scrim: rgba(6, 8, 12, 0.72);
+    --focus: #a8c8ff;
+    --nav-bg: #131820;
+    --btn-shadow: 0 2px 0 #07090d;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--stage);
+    color: var(--stage-ink);
+    font-family: var(--font-sans);
+    padding: 36px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .caption {
+    width: 390px;
+    max-width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1f242d;
+    margin-top: 28px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .caption:first-of-type { margin-top: 0; }
+  .caption span {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13px;
+    color: #3a404c;
+  }
+
+  /* Phone screen frame — exact 390 × 844 */
+  .screen {
+    width: 390px;
+    height: 844px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #969083;
+    box-shadow: 0 12px 32px rgba(22, 25, 32, 0.14);
+    margin-bottom: 12px;
+  }
+  .screen.theme-dark {
+    border-color: #2c3545;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Subtle paper grain lines feel on light? Keep clean & accessible (no noise) */
+  .screen-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0 14px;
+  }
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead {
+    height: 54px;
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: block;
+  }
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .mast-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mast-total {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .mast-total strong {
+    color: var(--ink);
+  }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border: 1.5px solid var(--rule);
+    border-radius: 3px;
+    background: var(--card);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn.mast-settings {
+    width: 44px;
+    height: 36px;
+    min-height: 36px;
+    margin: 4px 0;
+    border-color: var(--royal-border);
+    background: transparent;
+  }
+  /* Keep 44px tap target */
+  .icon-btn.tap44 {
+    height: 44px;
+    min-height: 44px;
+  }
+  .mast-settings-wrap {
+    height: 44px;
+    width: 44px;
+    border: 1.5px solid var(--rule);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn.heart {
+    border-color: var(--rule);
+    background: var(--card);
+  }
+  .icon-btn.heart.active {
+    border-color: var(--royal);
+    background: var(--blue-wash);
+    color: var(--royal);
+  }
+  .theme-dark .icon-btn.heart.active {
+    color: var(--royal);
+  }
+
+  /* ---------- DATE LINE ---------- */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule-hair);
+    min-height: 48px;
+  }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+  .arrow-btn {
+    width: 36px;
+    height: 40px;
+    min-width: 36px;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .date-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .today-chip {
+    height: 40px;
+    padding: 0 10px;
+    border: 1.5px solid var(--royal-border);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--royal);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .theme-dark .today-chip {
+    border-color: var(--royal);
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn-primary {
+    min-height: 44px;
+    padding: 0 14px;
+    background: var(--yellow);
+    color: var(--yellow-ink);
+    border: 2px solid #161920;
+    border-radius: 3px;
+    box-shadow: var(--btn-shadow);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .theme-dark .btn-primary {
+    border-color: #f2ce45;
+    box-shadow: none;
+  }
+  .btn-outline {
+    min-height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--royal);
+    border: 1.5px solid var(--royal-border);
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .theme-dark .btn-outline {
+    color: var(--royal);
+    border-color: #6b8ff5;
+  }
+  .btn-quiet {
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--rule);
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-filled-blue {
+    min-height: 44px;
+    padding: 0 14px;
+    background: var(--royal);
+    color: #f8f4ec;
+    border: 1.5px solid var(--navy);
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .theme-dark .btn-filled-blue {
+    background: var(--blue-wash);
+    color: #f2ede2;
+    border-color: var(--royal);
+  }
+
+  /* Mint ONLY as a small label badge with dark ink */
+  .mint-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--mint);
+    color: #161920;
+    border: 1px solid #161920;
+    border-radius: 2px;
+    padding: 2px 7px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .theme-dark .mint-tag {
+    background: transparent;
+    color: var(--mint);
+    border-color: var(--mint);
+  }
+
+  /* ---------- SECTION KICKER ---------- */
+  .kicker {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* ---------- BOTTOM NAV ---------- */
+  .bottom-nav {
+    height: 60px;
+    flex: 0 0 60px;
+    background: var(--nav-bg);
+    border-top: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    position: relative;
+    border-right: 1px solid var(--rule-hair);
+    min-height: 44px;
+  }
+  .nav-item:last-child { border-right: none; }
+  .nav-item.active {
+    background: var(--blue-wash);
+    color: var(--royal);
+    font-weight: 800;
+  }
+  .theme-dark .nav-item.active {
+    color: var(--ink);
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--royal);
+  }
+  .nav-item svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .theme-dark .nav-item.active svg {
+    color: var(--royal);
+  }
+
+  /* =========================================================
+     1. TODAY SCREEN (LIGHT & DARK)
+     ========================================================= */
+  .today-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 7px 0 6px;
+    border-bottom: 1px solid var(--rule-hair);
+    gap: 10px;
+  }
+  .hero-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .hero-num {
+    font-family: var(--font-serif);
+    font-size: 50px;
+    line-height: 0.96;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .hero-word {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .hero-meta {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.25;
+  }
+  .hero-meta strong {
+    display: block;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Compact summary strip for macros */
+  .macro-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--card);
+  }
+  .macro-cell {
+    padding: 7px 8px 8px;
+    border-right: 1px solid var(--rule-hair);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .macro-cell:last-child { border-right: none; }
+  .macro-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .macro-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .macro-track {
+    width: 100%;
+    height: 7px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .macro-fill {
+    height: 100%;
+    background: var(--royal);
+  }
+  .macro-fill.fat {
+    background: var(--navy);
+  }
+  .theme-dark .macro-fill.fat {
+    background: var(--sand-line);
+  }
+  .macro-fill.carbs {
+    background: var(--mint);
+    border-right: 1.5px solid #161920;
+  }
+  .theme-dark .macro-fill.carbs {
+    background: var(--mint);
+    border-right: none;
+  }
+
+  /* Action bar: primary + 3 supporting */
+  .today-actions {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 6px;
+    padding: 7px 0 6px;
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .today-actions-row2 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 6px;
+  }
+  .today-actions .btn-primary,
+  .today-actions .btn-outline {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+
+  /* Vertical Time Rail Timeline */
+  .ledger-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0 2px;
+  }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .entry-row {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 53px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--rule-hair);
+    position: relative;
+  }
+  .entry-row:last-child {
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .time-col {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-align: right;
+    padding-right: 12px;
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    border-right: 1.5px solid var(--rule);
+  }
+  .time-col::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    background: var(--paper);
+    border: 2px solid var(--royal);
+    border-radius: 1px;
+  }
+  .entry-row.latest .time-col::after {
+    background: var(--yellow);
+    border-color: #161920;
+    border-radius: 50%;
+  }
+  .theme-dark .entry-row.latest .time-col::after {
+    border-color: var(--yellow);
+  }
+  .entry-main {
+    min-width: 0;
+  }
+  .entry-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry-sub {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.25;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .edit-btn {
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 9px;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--royal);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Week at a glance matrix */
+  .week-block {
+    padding-top: 6px;
+    margin-top: auto;
+    padding-bottom: 8px;
+  }
+  .week-note {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 4px;
+  }
+  .week-grid {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid var(--rule);
+    background: var(--card);
+    table-layout: fixed;
+  }
+  .week-grid th,
+  .week-grid td {
+    text-align: center;
+    padding: 2px 2px;
+    font-size: 14px;
+    line-height: 1.15;
+    border-right: 1px solid var(--rule-hair);
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .week-grid th:first-child,
+  .week-grid td:first-child {
+    text-align: left;
+    padding-left: 5px;
+    width: 48px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--paper-alt);
+  }
+  .week-grid th {
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--paper-alt);
+    padding: 3px 1px;
+  }
+  .week-grid th.today-col,
+  .week-grid td.today-col {
+    border-left: 2px solid var(--royal);
+    border-right: 2px solid var(--royal);
+    background: var(--blue-wash);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .week-grid th.today-col {
+    border-top: 2px solid var(--royal);
+    color: var(--royal);
+  }
+  .week-grid tr:last-child td.today-col {
+    border-bottom: 2px solid var(--royal);
+  }
+  .week-bar {
+    display: block;
+    height: 6px;
+    margin: 1px auto 1px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    width: 82%;
+    position: relative;
+  }
+  .week-bar i {
+    display: block;
+    height: 100%;
+    background: var(--royal);
+  }
+  .week-bar.fat i { background: var(--navy); }
+  .theme-dark .week-bar.fat i { background: var(--sand-line); }
+  .week-bar.carbs i { background: var(--mint); border-right: 1px solid #161920; }
+  .week-bar.empty {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  /* =========================================================
+     2. FOODS SCREEN
+     ========================================================= */
+  .section-block {
+    padding: 10px 0 8px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .section-block.no-rule {
+    border-bottom: none;
+  }
+  .food-card {
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    margin-top: 6px;
+  }
+  .food-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 8px 8px 10px;
+    border-bottom: 1px solid var(--rule-hair);
+    min-height: 62px;
+  }
+  .food-row:last-child { border-bottom: none; }
+  .food-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .food-meta {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .log-btn {
+    min-width: 56px;
+    min-height: 44px;
+    padding: 0 11px;
+    border: 1.5px solid var(--royal-border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--royal);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .theme-dark .log-btn { border-color: var(--royal); }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    background: var(--card);
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .search-box.empty { color: var(--ink-2); font-weight: 500; }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .seg-btn {
+    min-height: 44px;
+    border: 1.5px solid var(--royal-border);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--royal);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .seg-btn.active {
+    background: var(--royal);
+    color: #f8f4ec;
+    border-color: var(--navy);
+  }
+  .theme-dark .seg-btn.active {
+    background: var(--blue-wash);
+    color: var(--ink);
+    border-color: var(--royal);
+  }
+  .count-note {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 6px;
+  }
+
+  .add-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .add-row-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .add-row-btn span.arrow { color: var(--royal); font-weight: 800; }
+
+  /* =========================================================
+     3. WEIGHT SCREEN
+     ========================================================= */
+  .weight-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 16px 0 12px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .weight-big {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .weight-num {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    line-height: 0.96;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .weight-unit {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    color: var(--ink-2);
+  }
+  .weight-date-delta {
+    text-align: right;
+  }
+  .weight-date {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .weight-delta {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--royal);
+  }
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--card);
+  }
+  .stat-cell {
+    padding: 10px 8px;
+    border-right: 1px solid var(--rule-hair);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .stat-val {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .chart-card {
+    margin-top: 14px;
+    border: 1.5px solid var(--rule);
+    background: var(--card);
+    padding: 12px 12px 10px;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-swatch {
+    width: 18px;
+    height: 3px;
+    display: inline-block;
+  }
+  .legend-swatch.trend { background: var(--royal); height: 4px; }
+  .legend-swatch.scale {
+    background: var(--sand-line);
+    height: 2.5px;
+    position: relative;
+  }
+  .legend-swatch.scale::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sand-dot);
+  }
+  .chart-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rule-hair);
+  }
+  .chart-hint {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--royal);
+    margin-top: 8px;
+  }
+  .weight-ledger-notes {
+    margin-top: 16px;
+    border-top: 1px solid var(--rule-hair);
+    padding-top: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .weight-ledger-notes strong { color: var(--ink); }
+
+  /* =========================================================
+     4. REVIEW SCREEN
+     ========================================================= */
+  .review-head {
+    padding: 10px 0;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .score-num {
+    font-family: var(--font-serif);
+    font-size: 46px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .score-num span {
+    font-size: 24px;
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+  .coverage-line {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .review-headline {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1.18;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 10px;
+  }
+  .review-prose {
+    font-size: 16px;
+    line-height: 1.42;
+    color: var(--ink-2);
+    margin-top: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+  }
+  .ledger-table tr {
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .ledger-table tr:last-child {
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .ledger-table td {
+    padding: 8px 2px;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .ledger-table td.label {
+    font-weight: 700;
+  }
+  .ledger-table td.val {
+    text-align: right;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .ledger-table td.target {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+  .micro-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 10px;
+    margin-top: 12px;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .review-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* =========================================================
+     5. JOURNAL SCREEN
+     ========================================================= */
+  .journal-note-box {
+    margin-top: 8px;
+    background-color: var(--card);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 29px,
+      rgba(115, 118, 125, 0.28) 29px,
+      rgba(115, 118, 125, 0.28) 30px
+    );
+    background-position: 0 11px;
+    border: 1.5px solid var(--rule);
+    border-left: 4px solid var(--royal);
+    padding: 11px 14px 14px;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 30px;
+    color: var(--ink);
+    min-height: 132px;
+  }
+  .journal-meta {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .supp-card {
+    margin-top: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+  }
+  .supp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--rule-hair);
+    font-size: 16px;
+  }
+  .supp-row strong { color: var(--ink); }
+  .supp-row span { color: var(--ink-2); font-weight: 700; }
+  .supp-foot {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--paper-alt);
+  }
+  .supp-changed {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .day-mark-card {
+    margin-top: 8px;
+    padding: 14px;
+    border: 1.5px dashed var(--rule);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .day-mark-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  /* =========================================================
+     6. SETTINGS SCREEN
+     ========================================================= */
+  .settings-bar {
+    height: 54px;
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .settings-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .setting-group {
+    padding: 11px 0;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .setting-group:last-child { border-bottom: none; }
+  .setting-val {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  .setting-sub {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: nowrap;
+  }
+  .opt-chip {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .opt-chip.selected {
+    background: var(--royal);
+    color: #f8f4ec;
+    border-color: var(--navy);
+  }
+  .export-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .motion-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--rule-hair);
+    background: var(--card);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     OVERLAY SHEETS (7, 8, 9)
+     ========================================================= */
+  .dim-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--scrim);
+    z-index: 2;
+  }
+  .underlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+    filter: contrast(0.95);
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    background: var(--paper);
+    border-top: 4px solid var(--navy);
+    border-left: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+    padding: 14px 14px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .sheet-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* 8. NUMPAD */
+  .numpad-sheet {
+    bottom: auto;
+    top: 104px;
+    border-bottom: 3px solid var(--ink);
+  }
+  .readout-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 2px solid var(--royal);
+  }
+  .readout-num {
+    font-family: var(--font-serif);
+    font-size: 48px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .readout-unit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .numpad-preview {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-align: right;
+    margin-top: 7px;
+    margin-bottom: 10px;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .key {
+    min-height: 58px;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 3px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .key.op {
+    background: var(--blue-wash);
+    border-color: var(--royal-border);
+    color: var(--royal);
+    font-size: 18px;
+  }
+  .key.cancel {
+    background: transparent;
+    border-color: var(--rule);
+    color: var(--ink-2);
+    font-size: 16px;
+  }
+  .key.log {
+    background: var(--yellow);
+    border: 2px solid #161920;
+    box-shadow: var(--btn-shadow);
+    color: var(--yellow-ink);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .folded-wrap {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 18px;
+    z-index: 4;
+  }
+  .folded-label {
+    display: inline-block;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+  }
+  .folded-bar {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 116px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* 9. PRODUCT SHEET */
+  .product-sheet {
+    top: 72px;
+    bottom: 0;
+    overflow: hidden;
+  }
+  .field-box {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .barcode-meta {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 6px;
+  }
+  .nutri-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--card);
+  }
+  .nutri-table tr {
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .nutri-table tr:last-child { border-bottom: none; }
+  .nutri-table td {
+    padding: 8.5px 10px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .nutri-table td.n-val {
+    text-align: right;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .source-line {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 10px;
+    line-height: 1.35;
+  }
+  .product-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 7px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+  .product-actions button { padding: 0 8px; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     SVG SPRITES (inline, no external assets)
+     ========================================================= -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <!-- Brand Icon: dark octagon, 3 ascending bars (blue), 1 dot above (yellow) -->
+    <symbol id="brand-icon-light" viewBox="0 0 32 32">
+      <polygon points="10,2 22,2 30,10 30,22 22,30 10,30 2,22 2,10" fill="#16204a" stroke="#161920" stroke-width="1.5"/>
+      <rect x="7" y="19" width="4" height="6" fill="#a8c8ff"/>
+      <rect x="14" y="15" width="4" height="10" fill="#a8c8ff"/>
+      <rect x="21" y="11" width="4" height="14" fill="#4169e1"/>
+      <circle cx="23" cy="7" r="2.3" fill="#f2ce45"/>
+    </symbol>
+    <symbol id="brand-icon-dark" viewBox="0 0 32 32">
+      <polygon points="10,2 22,2 30,10 30,22 22,30 10,30 2,22 2,10" fill="#16204a" stroke="#a8c8ff" stroke-width="1.5"/>
+      <rect x="7" y="19" width="4" height="6" fill="#a8c8ff"/>
+      <rect x="14" y="15" width="4" height="10" fill="#a8c8ff"/>
+      <rect x="21" y="11" width="4" height="14" fill="#4169e1"/>
+      <circle cx="23" cy="7" r="2.3" fill="#f2ce45"/>
+    </symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24">
+      <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M19.4 13.5a7.9 7.9 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.9 7.9 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5L10 21.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-heart" viewBox="0 0 24 24">
+      <path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 6.9-7l.8.8.8-.8a4.9 4.9 0 0 1 6.9 7L12 20.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-heart-fill" viewBox="0 0 24 24">
+      <path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 6.9-7l.8.8.8-.8a4.9 4.9 0 0 1 6.9 7L12 20.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="ic-today" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-foods" viewBox="0 0 24 24">
+      <path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-weight" viewBox="0 0 24 24">
+      <path d="M4 18 9 13l4 3 7-9" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="20" cy="7" r="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-review" viewBox="0 0 24 24">
+      <path d="M5 19v-6h4v6H5Zm5 0v-9h4v9h-4Zm5 0V6h4v13h-4Z" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-journal" viewBox="0 0 24 24">
+      <path d="M6 4h12v16H6z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M10 4v16M13 9h3M13 13h3" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- =========================================================
+     1. TODAY (Light Warm Paper — Default Ledger)
+     ========================================================= -->
+<h2 class="caption">01 · Today <span>Light warm paper · default</span></h2>
+<section class="screen" data-name="today">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+      <div class="brand-name">Akko Fakko</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum"><strong>1 460</strong> / 2 700 kcal</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="date-bar">
+      <div class="date-nav">
+        <button class="arrow-btn" aria-label="Previous day">‹</button>
+        <div class="date-label">Tuesday 29 December 2026</div>
+        <button class="arrow-btn" aria-label="Next day">›</button>
+      </div>
+      <div class="today-chip">Today</div>
+    </div>
+
+    <div class="today-hero">
+      <div class="hero-left">
+        <div class="hero-num tnum">1 240</div>
+        <div class="hero-word">left</div>
+      </div>
+      <div class="hero-meta tnum">
+        <strong>1 460 of 2 700 kcal</strong>
+        under target
+      </div>
+    </div>
+
+    <div class="macro-strip">
+      <div class="macro-cell">
+        <div class="macro-name">Protein</div>
+        <div class="macro-val tnum">96 / 150 g</div>
+        <div class="macro-track"><div class="macro-fill" style="width:64%"></div></div>
+      </div>
+      <div class="macro-cell">
+        <div class="macro-name">Fat</div>
+        <div class="macro-val tnum">44 / 75 g</div>
+        <div class="macro-track"><div class="macro-fill fat" style="width:59%"></div></div>
+      </div>
+      <div class="macro-cell">
+        <div class="macro-name">Carbs</div>
+        <div class="macro-val tnum">148 / 356 g</div>
+        <div class="macro-track"><div class="macro-fill carbs" style="width:42%"></div></div>
+      </div>
+    </div>
+
+    <div class="today-actions">
+      <button class="btn-primary">Log food</button>
+      <button class="btn-outline">Scan barcode</button>
+      <div class="today-actions-row2">
+        <button class="btn-outline">AI</button>
+        <button class="btn-outline">Quick kcal</button>
+      </div>
+    </div>
+
+    <div class="ledger-head">
+      <div class="kicker">Day Ledger</div>
+      <div class="tnum" style="font-size:14px;font-weight:700;color:var(--ink-2)">4 entries</div>
+    </div>
+
+    <div class="timeline">
+      <div class="entry-row">
+        <div class="time-col tnum">07:20</div>
+        <div class="entry-main">
+          <div class="entry-title">Skyr with berries</div>
+          <div class="entry-sub tnum">250 g · 168 k 22p 2f 16c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row">
+        <div class="time-col tnum">12:10</div>
+        <div class="entry-main">
+          <div class="entry-title">Chicken salad</div>
+          <div class="entry-sub tnum">380 g · 430 k 38p 21f 19c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row">
+        <div class="time-col tnum">15:05</div>
+        <div class="entry-main">
+          <div class="entry-title">Protein shake</div>
+          <div class="entry-sub tnum">400 g · 210 k 30p 3f 12c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row latest">
+        <div class="time-col tnum">19:40</div>
+        <div class="entry-main">
+          <div class="entry-title">Overnight oats</div>
+          <div class="entry-sub tnum">420 g · 652 k 44p 18f 101c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-note">5 of 7 days tracked · daily averages</div>
+      <table class="week-grid tnum">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>M</th>
+            <th class="today-col">T•</th>
+            <th>W</th>
+            <th>T</th>
+            <th>F</th>
+            <th>S</th>
+            <th>S</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>kcal</td>
+            <td><span class="week-bar"><i style="width:94%"></i></span></td>
+            <td class="today-col"><span class="week-bar"><i style="width:54%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar"><i style="width:98%"></i></span></td>
+            <td><span class="week-bar"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar"><i style="width:91%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>P</td>
+            <td><span class="week-bar"><i style="width:96%"></i></span></td>
+            <td class="today-col"><span class="week-bar"><i style="width:64%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar"><i style="width:92%"></i></span></td>
+            <td><span class="week-bar"><i style="width:88%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>F</td>
+            <td><span class="week-bar fat"><i style="width:86%"></i></span></td>
+            <td class="today-col"><span class="week-bar fat"><i style="width:59%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar fat"><i style="width:90%"></i></span></td>
+            <td><span class="week-bar fat"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar fat"><i style="width:95%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>C</td>
+            <td><span class="week-bar carbs"><i style="width:88%"></i></span></td>
+            <td class="today-col"><span class="week-bar carbs"><i style="width:42%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar carbs"><i style="width:91%"></i></span></td>
+            <td><span class="week-bar carbs"><i style="width:84%"></i></span></td>
+            <td><span class="week-bar carbs"><i style="width:89%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     1B. TODAY — DARK VARIANT
+     ========================================================= -->
+<h2 class="caption">01B · Today (Dark Ledger) <span>Secondary theme variant</span></h2>
+<section class="screen theme-dark" data-name="today-dark">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-dark"/></svg>
+      <div class="brand-name">Akko Fakko</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum"><strong>1 460</strong> / 2 700 kcal</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="date-bar">
+      <div class="date-nav">
+        <button class="arrow-btn" aria-label="Previous day">‹</button>
+        <div class="date-label">Tuesday 29 December 2026</div>
+        <button class="arrow-btn" aria-label="Next day">›</button>
+      </div>
+      <div class="today-chip">Today</div>
+    </div>
+
+    <div class="today-hero">
+      <div class="hero-left">
+        <div class="hero-num tnum">1 240</div>
+        <div class="hero-word">left</div>
+      </div>
+      <div class="hero-meta tnum">
+        <strong>1 460 of 2 700 kcal</strong>
+        under target
+      </div>
+    </div>
+
+    <div class="macro-strip">
+      <div class="macro-cell">
+        <div class="macro-name">Protein</div>
+        <div class="macro-val tnum">96 / 150 g</div>
+        <div class="macro-track"><div class="macro-fill" style="width:64%"></div></div>
+      </div>
+      <div class="macro-cell">
+        <div class="macro-name">Fat</div>
+        <div class="macro-val tnum">44 / 75 g</div>
+        <div class="macro-track"><div class="macro-fill fat" style="width:59%"></div></div>
+      </div>
+      <div class="macro-cell">
+        <div class="macro-name">Carbs</div>
+        <div class="macro-val tnum">148 / 356 g</div>
+        <div class="macro-track"><div class="macro-fill carbs" style="width:42%"></div></div>
+      </div>
+    </div>
+
+    <div class="today-actions">
+      <button class="btn-primary">Log food</button>
+      <button class="btn-outline">Scan barcode</button>
+      <div class="today-actions-row2">
+        <button class="btn-outline">AI</button>
+        <button class="btn-outline">Quick kcal</button>
+      </div>
+    </div>
+
+    <div class="ledger-head">
+      <div class="kicker">Day Ledger</div>
+      <div class="tnum" style="font-size:14px;font-weight:700;color:var(--mint)">4 entries</div>
+    </div>
+
+    <div class="timeline">
+      <div class="entry-row">
+        <div class="time-col tnum">07:20</div>
+        <div class="entry-main">
+          <div class="entry-title">Skyr with berries</div>
+          <div class="entry-sub tnum">250 g · 168 k 22p 2f 16c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row">
+        <div class="time-col tnum">12:10</div>
+        <div class="entry-main">
+          <div class="entry-title">Chicken salad</div>
+          <div class="entry-sub tnum">380 g · 430 k 38p 21f 19c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row">
+        <div class="time-col tnum">15:05</div>
+        <div class="entry-main">
+          <div class="entry-title">Protein shake</div>
+          <div class="entry-sub tnum">400 g · 210 k 30p 3f 12c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+      <div class="entry-row latest">
+        <div class="time-col tnum">19:40</div>
+        <div class="entry-main">
+          <div class="entry-title">Overnight oats</div>
+          <div class="entry-sub tnum">420 g · 652 k 44p 18f 101c</div>
+        </div>
+        <button class="edit-btn">Edit</button>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-note">5 of 7 days tracked · daily averages</div>
+      <table class="week-grid tnum">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>M</th>
+            <th class="today-col">T•</th>
+            <th>W</th>
+            <th>T</th>
+            <th>F</th>
+            <th>S</th>
+            <th>S</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>kcal</td>
+            <td><span class="week-bar"><i style="width:94%"></i></span></td>
+            <td class="today-col"><span class="week-bar"><i style="width:54%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar"><i style="width:98%"></i></span></td>
+            <td><span class="week-bar"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar"><i style="width:91%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>P</td>
+            <td><span class="week-bar"><i style="width:96%"></i></span></td>
+            <td class="today-col"><span class="week-bar"><i style="width:64%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar"><i style="width:92%"></i></span></td>
+            <td><span class="week-bar"><i style="width:88%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>F</td>
+            <td><span class="week-bar fat"><i style="width:86%"></i></span></td>
+            <td class="today-col"><span class="week-bar fat"><i style="width:59%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar fat"><i style="width:90%"></i></span></td>
+            <td><span class="week-bar fat"><i style="width:100%"></i></span></td>
+            <td><span class="week-bar fat"><i style="width:95%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+          <tr>
+            <td>C</td>
+            <td><span class="week-bar carbs"><i style="width:88%"></i></span></td>
+            <td class="today-col"><span class="week-bar carbs"><i style="width:42%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+            <td><span class="week-bar carbs"><i style="width:91%"></i></span></td>
+            <td><span class="week-bar carbs"><i style="width:84%"></i></span></td>
+            <td><span class="week-bar carbs"><i style="width:89%"></i></span></td>
+            <td><span class="week-bar empty"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     2. FOODS
+     ========================================================= -->
+<h2 class="caption">02 · Foods <span>Favourites, library &amp; actions</span></h2>
+<section class="screen" data-name="foods">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+      <div class="brand-name">Foods</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum">669 foods</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="section-block">
+      <div class="kicker">Favourites <span class="mint-tag">2 saved</span></div>
+      <div class="food-card">
+        <div class="food-row">
+          <div>
+            <div class="food-name">Tine sa Fettfri Skummet Melk</div>
+            <div class="food-meta tnum">34 kcal · P3.6 F0.1 C4.7 / 100 g</div>
+          </div>
+          <button class="icon-btn heart active" aria-label="Favourited">
+            <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+          </button>
+          <button class="log-btn">Log</button>
+        </div>
+        <div class="food-row">
+          <div>
+            <div class="food-name">Overnight oats</div>
+            <div class="food-meta tnum">recipe · 1 of 4 portions · 200 kcal</div>
+          </div>
+          <button class="icon-btn heart active" aria-label="Favourited">
+            <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+          </button>
+          <button class="log-btn">Log</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="kicker">Food library</div>
+      <div class="search-box">
+        <svg width="18" height="18"><use href="#ic-search"/></svg>
+        <span>skummet</span>
+      </div>
+      <div class="seg-row">
+        <div class="seg-btn active">Foods</div>
+        <div class="seg-btn">Recipes</div>
+      </div>
+      <div class="food-card">
+        <div class="food-row">
+          <div>
+            <div class="food-name">Tine sa Fettfri Skummet Melk</div>
+            <div class="food-meta tnum">34 kcal · P3.6 F0.1 C4.7 / 100 g</div>
+          </div>
+          <button class="icon-btn heart active" aria-label="Favourited">
+            <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+          </button>
+          <button class="log-btn">Log</button>
+        </div>
+      </div>
+      <div class="count-note tnum">1 of 669 foods match</div>
+    </div>
+
+    <div class="section-block no-rule">
+      <div class="kicker">Add more</div>
+      <div class="add-list">
+        <button class="btn-primary" style="width:100%;justify-content:center;">Scan a barcode</button>
+        <button class="add-row-btn">Look up a food by name <span class="arrow">→</span></button>
+        <button class="add-row-btn">+ New recipe <span class="arrow">→</span></button>
+        <button class="add-row-btn">New food from a photo <span class="arrow">→</span></button>
+        <button class="add-row-btn">New food per 100 g <span class="arrow">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item active"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     3. WEIGHT
+     ========================================================= -->
+<h2 class="caption">03 · Weight <span>Trend &amp; full history</span></h2>
+<section class="screen" data-name="weight">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+      <div class="brand-name">Weight</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum">kg</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="weight-hero">
+      <div class="weight-big tnum">
+        <div class="weight-num">69.4</div>
+        <div class="weight-unit">kg</div>
+      </div>
+      <div class="weight-date-delta">
+        <div class="weight-date">29 December</div>
+        <div class="weight-delta tnum">↓ −0.3 kg · 7-day</div>
+      </div>
+    </div>
+
+    <div class="stat-strip tnum">
+      <div class="stat-cell">
+        <div class="stat-label">Trend</div>
+        <div class="stat-val">78.9 kg</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">This week</div>
+        <div class="stat-val">78.6 kg</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">This month</div>
+        <div class="stat-val">79.2 kg</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-legend">
+        <span class="legend-item"><i class="legend-swatch scale"></i> Scale readings</span>
+        <span class="legend-item"><i class="legend-swatch trend"></i> Trend</span>
+      </div>
+
+      <svg viewBox="0 0 338 198" width="100%" height="198" role="img" aria-label="Weight trend chart from 13 July 2024 to 29 December 2026">
+        <!-- Horizontal grid lines: 74, 72, 70, 68 kg -->
+        <line x1="36" y1="18" x2="332" y2="18" stroke="#a7a093" stroke-width="1"/>
+        <line x1="36" y1="71" x2="332" y2="71" stroke="#a7a093" stroke-width="1"/>
+        <line x1="36" y1="124" x2="332" y2="124" stroke="#a7a093" stroke-width="1"/>
+        <line x1="36" y1="177" x2="332" y2="177" stroke="#161920" stroke-width="1.5"/>
+
+        <!-- Y-axis labels -->
+        <text x="30" y="23" text-anchor="end" font-size="13" font-weight="700" fill="#384050" font-family="system-ui, sans-serif">74</text>
+        <text x="30" y="76" text-anchor="end" font-size="13" font-weight="700" fill="#384050" font-family="system-ui, sans-serif">72</text>
+        <text x="30" y="129" text-anchor="end" font-size="13" font-weight="700" fill="#384050" font-family="system-ui, sans-serif">70</text>
+        <text x="30" y="182" text-anchor="end" font-size="13" font-weight="700" fill="#384050" font-family="system-ui, sans-serif">68</text>
+
+        <!-- Sand line: every scale reading (darkened sand #8c6730 for paper contrast) -->
+        <polyline fill="none" stroke="#8c6730" stroke-width="1.8" stroke-linejoin="round"
+          points="38,63 48,51 58,74 68,59 78,43 88,79 98,66 108,87 118,71 128,99 138,81 148,109 158,89 168,102 178,76 188,94 198,114 208,92 218,104 228,84 238,112 248,130 258,107 268,122 278,102 288,135 298,117 308,142 318,125 328,140"/>
+
+        <!-- Scale reading dots (sampled marks) -->
+        <circle cx="38" cy="63" r="2.4" fill="#735322"/>
+        <circle cx="78" cy="43" r="2.4" fill="#735322"/>
+        <circle cx="128" cy="99" r="2.4" fill="#735322"/>
+        <circle cx="178" cy="76" r="2.4" fill="#735322"/>
+        <circle cx="228" cy="84" r="2.4" fill="#735322"/>
+        <circle cx="278" cy="102" r="2.4" fill="#735322"/>
+        <circle cx="328" cy="140" r="3.6" fill="#735322" stroke="#f8f4ec" stroke-width="1"/>
+
+        <!-- Blue trend line (#1e3fa3) -->
+        <polyline fill="none" stroke="#1e3fa3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+          points="38,62 68,61 98,68 128,81 158,91 188,95 218,99 248,107 278,117 308,123 328,127"/>
+
+        <!-- Latest trend marker dot -->
+        <circle cx="328" cy="127" r="4.8" fill="#f2ce45" stroke="#161920" stroke-width="1.8"/>
+      </svg>
+
+      <div class="chart-foot tnum">
+        <span>13 July 2024</span>
+        <span>29 December 2026</span>
+      </div>
+      <div class="chart-hint">Tap chart to open full screen</div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="btn-primary" style="width:100%;">Log weight</button>
+    </div>
+
+    <div class="weight-ledger-notes">
+      <strong>Full history:</strong> 13 July 2024 to 29 December 2026.<br>
+      Latest reading <strong>78.4 kg</strong> on <strong>29 December</strong> · trend <strong>78.9 kg</strong> · 7-day change <strong>−0.3 kg</strong> · this week <strong>78.6 kg</strong> average · this month <strong>79.2 kg</strong>.
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item active"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     4. REVIEW
+     ========================================================= -->
+<h2 class="caption">04 · Review <span>Weekly ledger summary</span></h2>
+<section class="screen" data-name="review">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+      <div class="brand-name">Review</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum">Weekly</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="date-bar">
+      <div class="date-nav">
+        <button class="arrow-btn" aria-label="Previous week">‹</button>
+        <div class="date-label tnum">22–28 December 2026</div>
+        <button class="arrow-btn" aria-label="Next week">›</button>
+      </div>
+    </div>
+
+    <div class="score-row">
+      <div class="score-num tnum">8 <span>/ 10</span></div>
+      <div class="coverage-line tnum">7 of 7 days tracked</div>
+    </div>
+
+    <h1 class="review-headline">“A steady week, protein carried it”</h1>
+    <p class="review-prose">
+      You averaged 2 640 kcal against a 2 700 target and hit protein every day. Fat ran a little high on the weekend, which is worth watching, not worrying about.
+    </p>
+
+    <div class="kicker" style="margin-top:10px;">Weekly averages</div>
+    <table class="ledger-table tnum">
+      <tr>
+        <td class="label">Energy</td>
+        <td class="val">2 640 kcal</td>
+        <td class="target">target 2 700 · under</td>
+      </tr>
+      <tr>
+        <td class="label">Protein</td>
+        <td class="val">152 g</td>
+        <td class="target">150 · over</td>
+      </tr>
+      <tr>
+        <td class="label">Fat</td>
+        <td class="val">71 g</td>
+        <td class="target">75 · under</td>
+      </tr>
+      <tr>
+        <td class="label">Carbs</td>
+        <td class="val">322 g</td>
+        <td class="target">356 · under</td>
+      </tr>
+      <tr>
+        <td class="label">Fibre</td>
+        <td class="val">31 g</td>
+        <td class="target">daily avg</td>
+      </tr>
+      <tr>
+        <td class="label">Weight trend</td>
+        <td class="val">−0.4 kg</td>
+        <td class="target">down</td>
+      </tr>
+    </table>
+
+    <div class="micro-bar">
+      <span>22 of 22 nutrients have data this week</span>
+      <span class="mint-tag">Full</span>
+    </div>
+
+    <div class="review-actions">
+      <button class="btn-primary">Analyse this week</button>
+      <button class="btn-outline">Read it aloud</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item active"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     5. JOURNAL
+     ========================================================= -->
+<h2 class="caption">05 · Journal <span>Daily note &amp; supplements</span></h2>
+<section class="screen" data-name="journal">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+      <div class="brand-name">Journal</div>
+    </div>
+    <div class="mast-right">
+      <div class="mast-total tnum">29 Dec</div>
+      <div class="mast-settings-wrap" aria-label="Settings">
+        <svg width="20" height="20"><use href="#ic-settings"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-body">
+    <div class="section-block" style="padding-top:14px;">
+      <div class="kicker">Tuesday 29 December 2026</div>
+      <div class="journal-note-box">
+        Slept badly, hungry all afternoon. The stew portion was bigger than I logged — check the grams next time.
+      </div>
+      <div class="journal-meta">Saved to today’s ledger page</div>
+    </div>
+
+    <div class="section-block" style="padding-top:14px;">
+      <div class="kicker">Supplements <span class="mint-tag">Master note</span></div>
+      <div class="supp-card">
+        <div class="supp-row"><strong>Creatine</strong><span class="tnum">5 g</span></div>
+        <div class="supp-row"><strong>Vitamin D3</strong><span class="tnum">20 µg</span></div>
+        <div class="supp-row"><strong>Omega-3</strong><span class="tnum">2 g</span></div>
+        <div class="supp-foot">
+          <div class="supp-changed tnum">Changed 12 December: added Vitamin D3</div>
+          <button class="btn-outline" style="width:100%;">Edit the note</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block no-rule" style="padding-top:14px;">
+      <div class="kicker">Day mark</div>
+      <div class="day-mark-card">
+        <div class="day-mark-title">Not tracked for unforeseen circumstances</div>
+        <button class="btn-primary" style="width:100%;">Mark today</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item"><svg><use href="#ic-today"/></svg>Today</div>
+    <div class="nav-item"><svg><use href="#ic-foods"/></svg>Foods</div>
+    <div class="nav-item"><svg><use href="#ic-weight"/></svg>Weight</div>
+    <div class="nav-item"><svg><use href="#ic-review"/></svg>Review</div>
+    <div class="nav-item active"><svg><use href="#ic-journal"/></svg>Journal</div>
+  </nav>
+</section>
+
+<!-- =========================================================
+     6. SETTINGS
+     ========================================================= -->
+<h2 class="caption">06 · Settings <span>Preferences &amp; export</span></h2>
+<section class="screen" data-name="settings">
+  <header class="settings-bar">
+    <button class="btn-quiet" style="min-height:40px;padding:0 10px;font-size:15px;">‹ Back</button>
+    <div class="settings-title">Settings</div>
+    <div style="width:68px;"></div>
+  </header>
+
+  <div class="screen-body" style="padding-top:2px;">
+    <div class="setting-group">
+      <div class="kicker">Targets</div>
+      <div class="setting-val tnum">2 700 kcal · 150 g protein · 75 g fat · 356 g carbs</div>
+      <div class="chip-row">
+        <div class="opt-chip selected">Follow the program</div>
+        <div class="opt-chip">Set by hand</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="kicker">Goal</div>
+      <div class="setting-val tnum">Maintain · 0.25 kg/week</div>
+    </div>
+
+    <div class="setting-group">
+      <div class="kicker">AI</div>
+      <div class="setting-val">OpenRouter key set</div>
+      <div class="setting-sub">Model: google/gemini-3.1-flash-lite</div>
+      <div class="setting-sub tnum">Voice Leda at 1.5×</div>
+    </div>
+
+    <div class="setting-group">
+      <div class="kicker">Look</div>
+      <div class="chip-row">
+        <div class="opt-chip">Dark</div>
+        <div class="opt-chip selected">Light</div>
+        <div class="opt-chip">High contrast</div>
+      </div>
+      <div class="chip-row">
+        <div class="opt-chip selected">Normal</div>
+        <div class="opt-chip">Large</div>
+        <div class="opt-chip">Largest</div>
+      </div>
+      <div class="motion-line">
+        <span>Motion on</span>
+        <span class="mint-tag">On</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="kicker">Input</div>
+      <div class="chip-row">
+        <div class="opt-chip selected">Keypad</div>
+        <div class="opt-chip">System keyboard</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="kicker">Export</div>
+      <div class="export-row">
+        <button class="btn-primary" style="width:100%;">Write a JSON backup</button>
+        <div class="setting-sub">Bodyweight file: bodyweight.md</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     7. LOG FOOD (Sheet over dimmed Today)
+     ========================================================= -->
+<h2 class="caption">07 · Log food <span>Picker sheet over Today</span></h2>
+<section class="screen" data-name="log-food">
+  <!-- Dimmed Today Underlay -->
+  <div class="underlay" aria-hidden="true">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+        <div class="brand-name">Akko Fakko</div>
+      </div>
+      <div class="mast-right">
+        <div class="mast-total tnum"><strong>1 460</strong> / 2 700 kcal</div>
+      </div>
+    </header>
+    <div class="screen-body">
+      <div class="date-bar"><div class="date-label">Tuesday 29 December 2026</div></div>
+      <div class="today-hero">
+        <div class="hero-left">
+          <div class="hero-num tnum">1 240</div>
+          <div class="hero-word">left</div>
+        </div>
+        <div class="hero-meta tnum"><strong>1 460 of 2 700 kcal</strong></div>
+      </div>
+      <div class="macro-strip">
+        <div class="macro-cell"><div class="macro-name">Protein</div><div class="macro-val tnum">96 / 150 g</div></div>
+        <div class="macro-cell"><div class="macro-name">Fat</div><div class="macro-val tnum">44 / 75 g</div></div>
+        <div class="macro-cell"><div class="macro-name">Carbs</div><div class="macro-val tnum">148 / 356 g</div></div>
+      </div>
+      <div class="today-actions">
+        <button class="btn-primary">Log food</button>
+        <button class="btn-outline">Scan barcode</button>
+        <div class="today-actions-row2">
+          <button class="btn-outline">AI</button>
+          <button class="btn-outline">Quick kcal</button>
+        </div>
+      </div>
+      <div class="timeline" style="margin-top:8px;">
+        <div class="entry-row"><div class="time-col tnum">07:20</div><div class="entry-main"><div class="entry-title">Skyr with berries</div></div></div>
+        <div class="entry-row"><div class="time-col tnum">12:10</div><div class="entry-main"><div class="entry-title">Chicken salad</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dim-bg"></div>
+
+  <div class="sheet" style="height:376px;">
+    <div class="sheet-head">
+      <div class="sheet-title">Log food</div>
+      <button class="btn-outline" style="min-height:44px;padding:0 16px;">Close</button>
+    </div>
+
+    <div class="search-box empty" style="margin-top:12px;">
+      <svg width="18" height="18"><use href="#ic-search"/></svg>
+      <span>Search foods and recipes…</span>
+    </div>
+
+    <div class="food-card" style="margin-top:12px;">
+      <div class="food-row" style="min-height:74px;">
+        <div>
+          <div class="food-name">Tine sa Fettfri Skummet Melk</div>
+          <div class="food-meta tnum">34 kcal · P3.6 F0.1 C4.7 / 100 g</div>
+        </div>
+        <button class="icon-btn heart active" aria-label="Favourited">
+          <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+        </button>
+        <button class="log-btn">Log</button>
+      </div>
+      <div class="food-row" style="min-height:74px;">
+        <div>
+          <div class="food-name">Overnight oats</div>
+          <div class="food-meta tnum">recipe · 1 of 4 portions · 200 kcal</div>
+        </div>
+        <button class="icon-btn heart active" aria-label="Favourited">
+          <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+        </button>
+        <button class="log-btn">Log</button>
+      </div>
+    </div>
+
+    <div class="count-note tnum" style="margin-top:10px;font-size:15px;">2 foods</div>
+  </div>
+</section>
+
+<!-- =========================================================
+     8. NUMPAD (Grams keypad + folded footer variant)
+     ========================================================= -->
+<h2 class="caption">08 · Numpad <span>In-app keypad &amp; folded state</span></h2>
+<section class="screen" data-name="numpad">
+  <!-- Dimmed Today Underlay -->
+  <div class="underlay" aria-hidden="true">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+        <div class="brand-name">Akko Fakko</div>
+      </div>
+      <div class="mast-right">
+        <div class="mast-total tnum"><strong>1 460</strong> / 2 700 kcal</div>
+      </div>
+    </header>
+    <div class="screen-body">
+      <div class="date-bar"><div class="date-label">Tuesday 29 December 2026</div></div>
+    </div>
+  </div>
+  <div class="dim-bg"></div>
+
+  <div class="sheet numpad-sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" style="font-size:19px;">Tine sa Fettfri Skummet Melk</div>
+      <button class="icon-btn heart active" aria-label="Favourited">
+        <svg width="20" height="20"><use href="#ic-heart-fill"/></svg>
+      </button>
+    </div>
+
+    <div class="readout-box tnum">
+      <div class="readout-num">100</div>
+      <div class="readout-unit">grams</div>
+    </div>
+
+    <div class="numpad-preview tnum">34 kcal · 4p 0f 5c</div>
+
+    <div class="keypad tnum">
+      <button class="key">1</button>
+      <button class="key">2</button>
+      <button class="key">3</button>
+      <button class="key op">+50</button>
+
+      <button class="key">4</button>
+      <button class="key">5</button>
+      <button class="key">6</button>
+      <button class="key op">+100</button>
+
+      <button class="key">7</button>
+      <button class="key">8</button>
+      <button class="key">9</button>
+      <button class="key op" aria-label="Backspace">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M21 6H9l-6 6 6 6h12V6Z"/>
+          <path d="m12 9 6 6M18 9l-6 6"/>
+        </svg>
+      </button>
+
+      <button class="key">.</button>
+      <button class="key">0</button>
+      <button class="key cancel">Cancel</button>
+      <button class="key log">Log</button>
+    </div>
+  </div>
+
+  <div class="folded-wrap">
+    <div style="border-top:1.5px dashed #f2ede2;margin-bottom:10px;"></div>
+    <div class="folded-label">Folded state (second variant)</div>
+    <div class="folded-bar">
+      <button class="btn-outline tnum" style="width:100%;">100 grams</button>
+      <button class="btn-primary" style="width:100%;">Log</button>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     9. PRODUCT SHEET (Barcode scan result)
+     ========================================================= -->
+<h2 class="caption">09 · Product sheet <span>Barcode match result</span></h2>
+<section class="screen" data-name="product-sheet">
+  <!-- Dimmed Foods Underlay -->
+  <div class="underlay" aria-hidden="true">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark"><use href="#brand-icon-light"/></svg>
+        <div class="brand-name">Foods</div>
+      </div>
+      <div class="mast-right">
+        <div class="mast-total tnum">Scan</div>
+      </div>
+    </header>
+  </div>
+  <div class="dim-bg"></div>
+
+  <div class="sheet product-sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">Product found</div>
+      <span class="mint-tag">Saved</span>
+    </div>
+
+    <div class="kicker" style="margin-top:10px;">Product name</div>
+    <div class="field-box">
+      <span>Tine sa Fettfri Skummet Melk</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-2);flex-shrink:0;" aria-hidden="true">
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/>
+      </svg>
+    </div>
+    <div class="barcode-meta tnum">1000 ml · Barcode 7038010002151</div>
+
+    <div class="kicker" style="margin-top:12px;">Per 100 g</div>
+    <table class="nutri-table tnum">
+      <tr><td>Energy</td><td class="n-val">34 kcal</td></tr>
+      <tr><td>Protein</td><td class="n-val">3.6 g</td></tr>
+      <tr><td>Fat</td><td class="n-val">0.1 g</td></tr>
+      <tr><td>Carbs</td><td class="n-val">4.7 g</td></tr>
+      <tr><td>Sugars</td><td class="n-val">4.7 g</td></tr>
+      <tr><td>Saturated fat</td><td class="n-val">0.1 g</td></tr>
+      <tr><td>Sodium</td><td class="n-val">39 mg</td></tr>
+      <tr><td>Calcium</td><td class="n-val">120 mg</td></tr>
+      <tr><td>Vitamin B12</td><td class="n-val">0.44 µg</td></tr>
+    </table>
+
+    <div class="source-line tnum">From your saved foods · barcode 7038010002151 · per 100 g</div>
+
+    <div class="product-actions">
+      <button class="btn-primary">Log it</button>
+      <button class="btn-outline">Close</button>
+      <button class="btn-quiet">Cancel</button>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+// Android Gradle Plugin. Everything else (Gradle itself, the SDK) is pinned in
+// gradle/wrapper/gradle-wrapper.properties and local.properties.
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+}
