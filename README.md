@@ -187,6 +187,15 @@ not a screen-reader session.
   read-only and intended for a home network; it is not hardened for anything else.
 - No release build is configured; the APK is signed with the standard debug key.
 
+## The name
+
+The name is the joke. MacroFactor is the app this one replaced, and the Piper
+voice the LHON individual runs with TalkBack cannot say it — "MacroFactor" comes
+out sounding close to "akko fakko". So the replacement is named after the
+mispronunciation of the thing it replaced, which is also, in one word, the whole
+reason the project exists: the voice that reads the screen decides how the world
+sounds, and the tooling around it is theirs to fix.
+
 ## Licence
 
 Released under the MIT licence — see `LICENSE`.
