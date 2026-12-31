@@ -11,6 +11,24 @@ typed on an in-app keypad so the system or braille keyboard never opens by itsel
 
 <img src="screenshots/01-today.png" width="300" alt="Today: a calorie arc with 2217 of 2400 kcal eaten, macro rails under it, and a yellow Log food button">
 
+## Screens
+
+Every screenshot is rendered from the app itself by `tools/shots.py`. To use the
+app, open `preview/index.html` — the whole interface as one self-contained file,
+no server needed.
+
+| | |
+|---|---|
+| <img src="screenshots/01-today.png" width="220"> | **Today.** The day's energy as one arc with the calories left inside it, the three macros as rails, then the timeline with a time on every entry. |
+| <img src="screenshots/02-foods.png" width="220"> | **Foods.** One library with three views — Favourites, Recipes, Foods — and the ways to add more pinned in a dock so they never sink below a long recipe list. |
+| <img src="screenshots/05-weight.png" width="220"> | **Weight.** The trend first; tapping it opens the whole history full screen with one zoom slider. |
+| <img src="screenshots/07-review.png" width="220"> | **Review.** Week picker, coverage, averages against targets, and an AI analysis that scores the week and reads it aloud. |
+| <img src="screenshots/04-grams-keypad.png" width="220"> | **The keypad.** MacroFactor-style keys, so the on-screen or braille keyboard never has to open. Every key is a real `<button>`. |
+| <img src="screenshots/09-light-theme.png" width="220"> | **Light theme.** Dark is the default; the cream theme exists for daylight, and the palette is checked in both. |
+
+More: `screenshots/` — including the high-contrast theme and a desktop-width
+layout.
+
 ## What makes it interesting
 
 Most of the work is in the parts you cannot see in a screenshot.
@@ -37,20 +55,6 @@ the footer, which is exactly the bug this replaced.
 chart gestures, the week and month averages, favourites, the barcode scanner with a
 fake camera and a mocked Open Food Facts, the AI photo paths against a mocked
 OpenRouter, and the 320 px / 130 % text layouts.
-
-## Screens
-
-| | |
-|---|---|
-| <img src="screenshots/01-today.png" width="220"> | **Today.** The day's energy as one arc with the calories left inside it, the three macros as rails, then the timeline with a time on every entry. |
-| <img src="screenshots/02-foods.png" width="220"> | **Foods.** One library with three views — Favourites, Recipes, Foods — and the ways to add more pinned in a dock so they never sink below a long recipe list. |
-| <img src="screenshots/05-weight.png" width="220"> | **Weight.** The trend first; tapping it opens the whole history full screen with one zoom slider. |
-| <img src="screenshots/07-review.png" width="220"> | **Review.** Week picker, coverage, averages against targets, and an AI analysis that scores the week and reads it aloud. |
-| <img src="screenshots/04-grams-keypad.png" width="220"> | **The keypad.** MacroFactor-style keys, so the on-screen or braille keyboard never has to open. Every key is a real `<button>`. |
-| <img src="screenshots/09-light-theme.png" width="220"> | **Light theme.** Dark is the default; the cream theme exists for daylight, and the palette is checked in both. |
-
-More: `screenshots/` — including the high-contrast theme and a desktop-width
-layout.
 
 ## The palette, and why it is small
 
@@ -179,3 +183,7 @@ not a screen-reader session.
 - The feed serves over plain HTTP on the local network with a bearer token. It is
   read-only and intended for a home network; it is not hardened for anything else.
 - No release build is configured; the APK is signed with the standard debug key.
+
+## Licence
+
+Released under the MIT licence — see `LICENSE`.
