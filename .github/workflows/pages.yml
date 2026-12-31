@@ -1,7 +1,9 @@
 name: Publish the live demo
 
-# Serves preview/index.html — the whole interface as one self-contained file —
-# as the GitHub Pages site, so the product can be opened without cloning.
+# Builds preview/index.html from app/www with tools/build_preview.py and serves
+# it — the whole interface as one self-contained file — as the GitHub Pages
+# site, so the product can be opened without cloning. Building on each push
+# keeps the demo in step with the app: no committed copy can go stale.
 
 on:
   push:
@@ -25,6 +27,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build the single-file preview from the app
+        run: python3 tools/build_preview.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true
