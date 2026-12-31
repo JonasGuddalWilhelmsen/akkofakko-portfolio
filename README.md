@@ -9,6 +9,9 @@ decision is measured against.
 Food is logged in **grams**, body weight in **kilograms**, and every number is
 typed on an in-app keypad so the system or braille keyboard never opens by itself.
 
+**[Open the live demo →](https://jonasguddalwilhelmsen.github.io/akkofakko-portfolio/)**
+— no install, it runs in the browser with sample data.
+
 <img src="screenshots/01-today.png" width="300" alt="Today: a calorie arc with 2217 of 2400 kcal eaten, macro rails under it, and a yellow Log food button">
 
 ## Screens
